@@ -2,7 +2,8 @@ numpy>=1.24
 scipy>=1.10
 matplotlib>=3.7
 pillow>=10.0
-opencv-python>=4.8        # tiền xử lý, căn chỉnh mặt (Haar cascade), demo webcam
+opencv-python>=4.8,<5   # OpenCV 5 đã bỏ Haar cascade (CascadeClassifier) – cần bản 4.x
 scikit-learn>=1.3         # CHỈ dùng để đối chiếu kết quả, không dùng cho phần lõi
+pandas                    # hiển thị bảng kết quả trong notebook
 jupyter
 pytest
