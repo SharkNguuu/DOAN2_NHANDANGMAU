@@ -10,14 +10,20 @@ scikit-learn chỉ dùng để đối chiếu trong `tests/` và notebook.
 
 Repo: https://github.com/SharkNguuu/DOAN2_NHANDANGMAU — thành viên mới xem [docs/giao_viec/HUONG_DAN_GIT.md](docs/giao_viec/HUONG_DAN_GIT.md) để nhận lời mời, clone và làm việc theo nhánh.
 
+Cần Python 3.10 trở lên (nhóm đã kiểm tra với 3.13). Tạo môi trường ảo riêng cho project, không cài vào Python chung của máy:
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Tải dữ liệu ORL vào `data/raw/orl/` (xem [data/README.md](data/README.md)).
+- PowerShell báo *"running scripts is disabled"* khi kích hoạt: chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` một lần, hoặc gọi thẳng `.venv\Scripts\python.exe` thay cho `python`.
+- Sau khi kích hoạt, dấu nhắc có `(.venv)` ở đầu. Mỗi lần mở terminal mới phải kích hoạt lại.
+- Cài mất khoảng 10 phút, chủ yếu do `jupyter`. OpenCV phải là bản 4.x (bản 5 bỏ Haar cascade).
+- VS Code: chọn interpreter `.venv\Scripts\python.exe` (Ctrl+Shift+P → *Python: Select Interpreter*); notebook chọn kernel `.venv`.
+
+Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải về `data/raw/` lần đầu gọi `data.load_olivetti()`. Muốn dùng ORL gốc 92×112 thì giải nén vào `data/raw/orl/` (xem [data/README.md](data/README.md)).
 
 ## Chạy
 
