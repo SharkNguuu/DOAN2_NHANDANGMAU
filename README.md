@@ -36,11 +36,13 @@ src/
   metrics.py     [CHUNG] accuracy, precision/recall/F1 macro, confusion matrix
   viz.py         [CHUNG] vẽ lưới ảnh, confusion matrix, đường khảo sát
   preprocess.py  [TV1]  chuyển xám, cân bằng sáng, resize, căn chỉnh mặt
-  lbp.py         [TV1]  LBP cơ bản / uniform / rotation-invariant, histogram lưới ô
+  lbp.py         [TV1]  LBP cơ bản / uniform / ri / riu2 / tròn (P,R), histogram lưới ô
+  occlusion.py   [TV1]  ảnh che khuất giả lập (kính, khẩu trang, khối)
   pca_lda.py     [TV2]  PCA (Eigenfaces), LDA (Fisherfaces)
   classifiers.py [TV2]  k-NN, Logistic Regression (softmax, gradient descent)
   pipelines.py   [TV2]  4 luồng đặc trưng + cross-validation
   clustering.py  [TV3]  K-Means, GMM, silhouette, Rand Index, purity
+experiments/tv1_lbp_experiments.py  khảo sát LBP + che khuất (TV1)
 notebooks/main.ipynb   notebook tổng tái tạo kết quả (TV3 ghép)
 demo/webcam_demo.py    demo nhận dạng trực tiếp (TV3)
 report/                báo cáo + slide
