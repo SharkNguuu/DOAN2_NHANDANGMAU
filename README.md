@@ -8,6 +8,9 @@ scikit-learn chỉ dùng để đối chiếu trong `tests/` và notebook.
 
 ## Cài đặt
 
+Repo: https://github.com/SharkNguuu/DOAN2_NHANDANGMAU — thành viên mới xem [docs/giao_viec/HUONG_DAN_GIT.md](docs/giao_viec/HUONG_DAN_GIT.md) để nhận lời mời, clone và làm việc theo nhánh.
+
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate

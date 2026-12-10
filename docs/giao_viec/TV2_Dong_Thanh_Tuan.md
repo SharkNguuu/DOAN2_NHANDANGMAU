@@ -8,7 +8,7 @@ Bạn phụ trách **giảm chiều PCA/LDA và bài toán nhận dạng có gi�
 - Giữ nguyên giao diện kiểu sklearn đã có (`fit` trả về `self`, `transform`, `predict`), vì Thiên (TV3) dùng PCA/LDA của bạn cho phân cụm.
 
 **Cách làm**
-1. Lấy repo nhóm, tạo nhánh: `git switch -c tv2-pca-lda`, rồi cài môi trường: `pip install -r requirements.txt`.
+1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c tv2-pca-lda` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
 2. Tải ORL/AT&T vào `data/raw/orl/` (xem `data/README.md`).
 3. Điền mọi chỗ có `TODO(TV2)` trong `src/pca_lda.py` và `src/classifiers.py`. Khung chạy CV trong `src/pipelines.py` đã viết sẵn.
 4. Kiểm tra: `python -m pytest tests/test_tv2_pca_lda_clf.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
