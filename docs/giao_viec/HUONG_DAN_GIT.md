@@ -32,11 +32,16 @@ Lần đầu clone sẽ hiện cửa sổ đăng nhập GitHub → chọn **Sign
 ## 4. Cài môi trường Python
 ```powershell
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python -m pytest tests -v -rs      # phải thấy 5 passed, còn lại skipped
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest tests -v -rs      # phần chưa ai cài sẽ hiện skipped, không được có failed
 ```
-Sau đó tải dữ liệu ORL vào `data/raw/orl/` (xem `data/README.md`). Dữ liệu không đưa lên git.
+- PowerShell báo *"running scripts is disabled"*: chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` một lần rồi kích hoạt lại.
+- Dấu nhắc có `(.venv)` ở đầu là đã vào môi trường. Mỗi lần mở terminal mới phải chạy lại dòng `Activate.ps1`.
+- Cài mất khoảng 10 phút (chủ yếu do `jupyter`).
+- VS Code: chọn interpreter `.venv\Scripts\python.exe`; notebook chọn kernel `.venv`.
+
+Dữ liệu Olivetti tự tải về `data/raw/` lần đầu chạy (khoảng 1,4 MB). Dữ liệu không đưa lên git.
 
 ## 5. Làm việc hằng ngày trên nhánh riêng
 Mỗi người một nhánh, **không commit thẳng vào `main`**:
