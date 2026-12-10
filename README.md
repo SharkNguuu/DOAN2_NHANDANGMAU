@@ -1,0 +1,72 @@
+# Đồ án 2 – Nhận dạng khuôn mặt: LBP, PCA, LDA và Phân cụm
+
+Môn Nhận dạng – Khoa Toán-Tin, ĐH KHTN, ĐHQG-HCM.
+
+Pipeline: **ảnh → tiền xử lý → đặc trưng (LBP / PCA / LDA / LBP+PCA) → phân lớp (k-NN, Logistic Regression) và phân cụm (K-Means, GMM)**.
+Toàn bộ phần tính toán lõi (LBP, PCA, LDA, k-NN, LogReg, K-Means, GMM, các độ đo) được tự cài đặt bằng NumPy;
+scikit-learn chỉ dùng để đối chiếu trong `tests/` và notebook.
+
+## Cài đặt
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Tải dữ liệu ORL vào `data/raw/orl/` (xem [data/README.md](data/README.md)).
+
+## Chạy
+
+```powershell
+python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
+jupyter notebook notebooks/main.ipynb
+python demo/webcam_demo.py         # demo webcam (nâng cao)
+```
+
+## Cấu trúc thư mục
+
+```
+data/            dữ liệu (raw/ không đưa lên git)
+src/
+  data.py        [CHUNG] đọc dữ liệu, chia tập, k-fold
+  metrics.py     [CHUNG] accuracy, precision/recall/F1 macro, confusion matrix
+  viz.py         [CHUNG] vẽ lưới ảnh, confusion matrix, đường khảo sát
+  preprocess.py  [TV1]  chuyển xám, cân bằng sáng, resize, căn chỉnh mặt
+  lbp.py         [TV1]  LBP cơ bản / uniform / rotation-invariant, histogram lưới ô
+  pca_lda.py     [TV2]  PCA (Eigenfaces), LDA (Fisherfaces)
+  classifiers.py [TV2]  k-NN, Logistic Regression (softmax, gradient descent)
+  pipelines.py   [TV2]  4 luồng đặc trưng + cross-validation
+  clustering.py  [TV3]  K-Means, GMM, silhouette, Rand Index, purity
+notebooks/main.ipynb   notebook tổng tái tạo kết quả (TV3 ghép)
+demo/webcam_demo.py    demo nhận dạng trực tiếp (TV3)
+report/                báo cáo + slide
+tests/                 test giao diện và đối chiếu sklearn
+outputs/               hình, bảng kết quả sinh ra
+```
+
+## Quy ước giao tiếp giữa các module
+
+| Thành phần | Đầu vào | Đầu ra |
+|---|---|---|
+| `load_*()` | đường dẫn | `X` (N, H, W) `float32` trong [0,1], `y` (N,) `int` |
+| Bộ trích đặc trưng (`LBPExtractor`, `PCA`, `LDA`) | `X` (N, H, W) hoặc (N, d) | `(N, k)` |
+| Bộ phân lớp | `fit(X, y)`, `predict(X)` | `(N,)` nhãn |
+| Bộ phân cụm | `fit(X)`, `predict(X)`, thuộc tính `labels_` | `(N,)` cụm |
+
+Mọi lớp tuân theo kiểu sklearn: `fit` trả về `self`, có `fit_transform`/`fit_predict` khi phù hợp.
+Mọi hàm ngẫu nhiên nhận `random_state` để tái lặp.
+
+## Phân công
+
+| Thành viên | Phụ trách | Rubric |
+|---|---|---|
+| TV1 | Dữ liệu, tiền xử lý, căn chỉnh mặt, LBP (3 biến thể), thử nghiệm che khuất | 1, 2 (2.5đ) |
+| TV2 | PCA, LDA, Eigen/Fisherfaces, k-NN + LogReg, 4 luồng × 2 bộ phân lớp, CV, khảo sát số chiều | 3, 4 (3.5đ) |
+| TV3 | K-Means, GMM, độ đo phân cụm, t-SNE, demo webcam, ghép notebook/báo cáo | 5, 8 (~3đ) |
+
+Mỗi file `src/` có các hàm/lớp đánh dấu `TODO(TVx)` và `raise NotImplementedError` — người phụ trách điền vào.
+Test tương ứng sẽ tự chuyển từ *skipped* sang *passed* khi cài đặt xong.
+
+## Khai báo sử dụng AI
+Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Nhóm chịu trách nhiệm toàn bộ mã nguồn nộp.

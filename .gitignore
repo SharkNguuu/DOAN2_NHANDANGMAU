@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.pytest_cache/
+
+# Dữ liệu tải về (chỉ giữ README và dữ liệu mẫu nhỏ)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Kết quả sinh ra khi chạy
+outputs/*
+!outputs/.gitkeep
