@@ -62,6 +62,30 @@ def load_orl(root: str | os.PathLike | None = None, size: tuple[int, int] | None
     return load_folder_dataset(root, size=size)
 
 
+def load_olivetti(data_home: str | os.PathLike | None = None):
+    """Olivetti faces = bản 64×64 của chính tập ORL/AT&T (40 người × 10 ảnh), đã căn giữa sẵn.
+
+    Dùng sklearn.datasets chỉ để TẢI dữ liệu (~4 MB, lưu vào data/raw/), không dùng cho phần lõi.
+    Trả về X (400, 64, 64) float32 [0,1], y, class_names.
+    """
+    from sklearn.datasets import fetch_olivetti_faces
+    home = Path(data_home) if data_home is not None else PROJECT_ROOT / "data" / "raw"
+    d = fetch_olivetti_faces(data_home=str(home), shuffle=False)
+    names = [f"s{i + 1}" for i in range(int(d.target.max()) + 1)]
+    return d.images.astype(np.float32), d.target.astype(int), names
+
+
+def load_dataset(name: str = "orl"):
+    """Tiện ích chọn tập dữ liệu theo tên: "orl" | "olivetti" | "synthetic"."""
+    if name == "orl":
+        return load_orl()
+    if name == "olivetti":
+        return load_olivetti()
+    if name == "synthetic":
+        return make_synthetic_faces(n_classes=20, n_per_class=10, shape=(64, 56))
+    raise ValueError(f"Tập dữ liệu không hỗ trợ: {name}")
+
+
 def make_synthetic_faces(n_classes: int = 10, n_per_class: int = 10,
                          shape: tuple[int, int] = (56, 46), noise: float = 0.08,
                          random_state: int = 0):
