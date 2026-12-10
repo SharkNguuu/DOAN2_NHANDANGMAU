@@ -8,7 +8,7 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
 - Giữ nguyên giao diện đã có trong khung (`fit`, `predict`, `fit_predict`, thuộc tính `labels_`).
 
 **Cách làm**
-1. Lấy repo nhóm, tạo nhánh: `git switch -c tv3-clustering`, rồi cài môi trường: `pip install -r requirements.txt`.
+1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c tv3-clustering` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
 2. Tải ORL/AT&T vào `data/raw/orl/` (xem `data/README.md`).
 3. Điền mọi chỗ có `TODO(TV3)` trong `src/clustering.py` và `demo/webcam_demo.py`.
 4. Kiểm tra: `python -m pytest tests/test_tv3_clustering.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.

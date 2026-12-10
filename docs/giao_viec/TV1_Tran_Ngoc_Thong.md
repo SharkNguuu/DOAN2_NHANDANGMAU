@@ -8,7 +8,7 @@ Bạn phụ trách **dữ liệu, tiền xử lý, căn chỉnh khuôn mặt và
 - Giữ nguyên giao diện hàm/lớp đã có trong khung, vì TV2 và TV3 gọi vào code của bạn.
 
 **Cách làm**
-1. Lấy repo nhóm, tạo nhánh: `git switch -c tv1-lbp`, rồi cài môi trường: `pip install -r requirements.txt`.
+1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c tv1-lbp` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
 2. Tải ORL/AT&T vào `data/raw/orl/s1..s40/` (xem `data/README.md`).
 3. Điền mọi chỗ có `TODO(TV1)` trong `src/preprocess.py` và `src/lbp.py`. Đọc docstring để biết công thức và quy ước.
 4. Kiểm tra: `python -m pytest tests/test_tv1_lbp.py -v`. Phải chuyển hết từ *skipped* sang *passed*.
