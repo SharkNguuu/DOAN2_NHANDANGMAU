@@ -59,11 +59,14 @@ Mọi hàm ngẫu nhiên nhận `random_state` để tái lặp.
 
 ## Phân công
 
-| Thành viên | Phụ trách | Rubric |
-|---|---|---|
-| TV1 | Dữ liệu, tiền xử lý, căn chỉnh mặt, LBP (3 biến thể), thử nghiệm che khuất | 1, 2 (2.5đ) |
-| TV2 | PCA, LDA, Eigen/Fisherfaces, k-NN + LogReg, 4 luồng × 2 bộ phân lớp, CV, khảo sát số chiều | 3, 4 (3.5đ) |
-| TV3 | K-Means, GMM, độ đo phân cụm, t-SNE, demo webcam, ghép notebook/báo cáo | 5, 8 (~3đ) |
+| Mã | Thành viên | Phụ trách | Rubric |
+|---|---|---|---|
+| TV1 | Trần Ngọc Thông | Dữ liệu, tiền xử lý, căn chỉnh mặt, LBP (3 biến thể), thử nghiệm che khuất | 1, 2 (2.5đ) |
+| TV2 | Đồng Thanh Tuấn | PCA, LDA, Eigen/Fisherfaces, k-NN + LogReg, 4 luồng × 2 bộ phân lớp, CV, khảo sát số chiều | 3, 4 (3.5đ) |
+| TV3 | Lương Trọng Thiên | K-Means, GMM, độ đo phân cụm, t-SNE, demo webcam, ghép notebook/báo cáo | 5, 8 (~3đ) |
+
+Mỗi người làm trên nhánh riêng (`tv1-lbp`, `tv2-pca-lda`, `tv3-clustering`) rồi gộp vào `main`.
+Hướng dẫn chi tiết từng người: [docs/giao_viec/](docs/giao_viec/).
 
 Mỗi file `src/` có các hàm/lớp đánh dấu `TODO(TVx)` và `raise NotImplementedError` — người phụ trách điền vào.
 Test tương ứng sẽ tự chuyển từ *skipped* sang *passed* khi cài đặt xong.

@@ -1,0 +1,48 @@
+Chào Thiên, đây là phần việc **TV3** của bạn trong Đồ án 2 môn Nhận dạng: *nhận dạng khuôn mặt bằng LBP, PCA, LDA và phân cụm* (45% điểm môn).
+Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan hoá, demo, và ghép notebook/báo cáo/slide**, tương ứng rubric mục 5 (1.5đ) và điểm cộng (0.5–1.5đ).
+
+**Quy định chung (bắt buộc)**
+- Tự cài phần tính toán lõi bằng NumPy. scikit-learn chỉ dùng để đối chiếu, và để chạy t-SNE (chỉ dùng cho trực quan hoá).
+- Không chép code từ nhóm khác hay Internet mà không trích dẫn: vi phạm là 0 điểm cả đồ án.
+- Nếu có dùng AI hỗ trợ thì ghi lại để nhóm khai báo trong báo cáo.
+- Giữ nguyên giao diện đã có trong khung (`fit`, `predict`, `fit_predict`, thuộc tính `labels_`).
+
+**Cách làm**
+1. Lấy repo nhóm, tạo nhánh: `git switch -c tv3-clustering`, rồi cài môi trường: `pip install -r requirements.txt`.
+2. Tải ORL/AT&T vào `data/raw/orl/` (xem `data/README.md`).
+3. Điền mọi chỗ có `TODO(TV3)` trong `src/clustering.py` và `demo/webcam_demo.py`.
+4. Kiểm tra: `python -m pytest tests/test_tv3_clustering.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
+5. Trong lúc chờ LBP của Thông và PCA/LDA của Tuấn, chạy thử phân cụm trên ảnh làm phẳng hoặc `data.make_synthetic_faces()`.
+
+**Việc cần làm**
+1. **K-Means**: khởi tạo k-means++, chạy nhiều lần (`n_init`), lưu `inertia_`.
+2. **GMM**: thuật toán EM, hiệp phương sai dạng diag, dùng log-sum-exp để tránh tràn số, khởi tạo bằng K-Means. Có thể làm thêm phân cụm phân cấp (Ward) để so sánh.
+3. **Độ đo phân cụm**: silhouette, Rand Index, ARI, purity, tự cài.
+4. **Bài toán 2**:
+   - Chạy {K-Means, GMM} × {LBP, PCA, LDA, LBP+PCA} với k = số người.
+   - Lập bảng silhouette / RI / ARI / purity.
+   - Khảo sát số chiều PCA/LDA ảnh hưởng thế nào đến purity/ARI (có biểu đồ).
+   - Vẽ elbow hoặc silhouette theo k.
+5. **Trực quan hoá**:
+   - t-SNE 2D cho từng không gian đặc trưng, tô màu theo nhãn thật và theo cụm.
+   - Vẽ ảnh đại diện của mỗi cụm.
+   - Điểm cộng: tự cài kernel PCA.
+6. **Demo (điểm cộng)**:
+   - `demo/webcam_demo.py`: Haar cascade, rồi tiền xử lý, rồi pipeline tốt nhất của Tuấn. Gán "Unknown" nếu khoảng cách vượt ngưỡng.
+   - Quay video demo khoảng 1 phút.
+   - Nếu còn thời gian: làm baseline đặc trưng học sâu (FaceNet) để so với LBP.
+7. **Ghép sản phẩm** (tuần 4–5):
+   - Notebook tổng `notebooks/main.ipynb`: chạy được từ đầu đến cuối.
+   - README.
+   - Báo cáo PDF 15–20 trang theo `report/outline.md`: ghép phần của Thông và Tuấn; có bảng phân công và tỷ lệ đóng góp; có khai báo sử dụng AI.
+   - Slide khoảng 15 phút.
+8. **Báo cáo phần của bạn**: mục 4 Thiết kế hệ thống, mục 5.4 K-Means/GMM/độ đo, mục 6.3 phân cụm, phần webcam trong mục 6.4. Khoảng 4–5 trang.
+
+**Mốc thời gian**
+- Tuần 1: K-Means.
+- Tuần 2: GMM và các độ đo.
+- Tuần 3: chạy trên đặc trưng thật, t-SNE.
+- Tuần 4: demo webcam, ghép notebook.
+- Tuần 5: ghép báo cáo và slide, tập trình bày.
+
+Xong phần nào thì push nhánh `tv3-clustering` và tạo pull request hoặc báo nhóm để gộp vào `main`.
