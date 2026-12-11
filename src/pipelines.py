@@ -58,7 +58,11 @@ class StandardScaler:
 
 def make_pipeline(feature: str, classifier, pca_dim=None, lda_dim=None,
                   lbp_method: str = "uniform", lbp_grid=(7, 7)) -> Pipeline:
-    """feature ∈ {"lbp", "pca", "lda", "lbp+pca"}; classifier là một object có fit/predict."""
+    """Ghép đặc trưng và classifier.
+
+    Với ``feature="lda"``, ``pca_dim`` là số chiều PCA tiền xử lý Fisherfaces;
+    nếu bỏ qua, LDA dùng hành vi mặc định PCA xuống N-C chiều.
+    """
     from .lbp import LBPExtractor
     from .pca_lda import LDA, PCA
 
@@ -67,7 +71,11 @@ def make_pipeline(feature: str, classifier, pca_dim=None, lda_dim=None,
     elif feature == "pca":
         steps = [Flatten(), PCA(pca_dim)]
     elif feature == "lda":
-        steps = [Flatten(), LDA(lda_dim)]
+        steps = [Flatten()]
+        if pca_dim is None:
+            steps.append(LDA(lda_dim))
+        else:
+            steps.extend([PCA(pca_dim), LDA(lda_dim, pca_first=False)])
     elif feature == "lbp+pca":
         steps = [LBPExtractor(lbp_method, lbp_grid), PCA(pca_dim)]
     else:
