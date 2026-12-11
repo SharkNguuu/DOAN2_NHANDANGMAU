@@ -2,15 +2,28 @@
 
 Người viết: Trần Ngọc Thông (TV1) · Cập nhật: 11/12/2026
 
-Phần này gồm các mục 3, 5.1, nửa LBP của 6.2 và nửa che khuất của 6.4 trong báo cáo nhóm (xem [outline.md](outline.md)); Thiên (TV3) ghép vào bản cuối.
+Phần này gồm nháp phần LBP của mục 2, các mục 3, 5.1, nửa LBP của 6.2 và nửa che khuất của 6.4 trong báo cáo nhóm (xem [outline.md](outline.md)); Thiên (TV3) ghép vào bản cuối.
 Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/lbp_experiments.py`, `experiments/alignment_experiment.py`, `experiments/lbp_make_figures.py`.
 
 > **Lưu ý trước khi nộp**
 > - Mọi số liệu ở mục 6 (cả phần LFW) đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py`, rồi thay số. LFW: thêm `--data lfw --quick` (khoảng 30 phút mỗi lượt).
 > - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo của Thiên khi hoàn thành (demo phải gọi `preprocess.align_face`).
-> - Tài liệu tham khảo được viết từ trí nhớ, cần đối chiếu tập/số/trang.
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
 > - Hình trong `figures/lbp/` sinh lại bằng `python experiments/lbp_make_figures.py`.
+
+---
+
+## 2. Khảo sát ngắn (nháp phần LBP)
+
+> Nháp phần đặc trưng cục bộ của mục 2. Tuấn bổ sung đoạn Eigenfaces/Fisherfaces, cả nhóm bổ sung đặc trưng học sâu (FaceNet/ArcFace) khi ghép.
+
+Các phương pháp nhận dạng khuôn mặt cổ điển chia thành hai hướng. Hướng **toàn cục** coi cả ảnh là một vector và chiếu xuống không gian ít chiều: Eigenfaces dùng PCA [9], Fisherfaces dùng LDA để tối đa độ tách giữa các lớp [10]. Vì mỗi toạ độ sau khi chiếu phụ thuộc vào mọi điểm ảnh, các phương pháp này nhạy với thay đổi ánh sáng, lệch vị trí và che khuất cục bộ. Hướng **cục bộ** mô tả khuôn mặt bằng thống kê của các mẫu nhỏ quanh từng điểm ảnh, và LBP là đại diện tiêu biểu.
+
+LBP ra đời cho bài toán phân loại kết cấu. Ojala và cộng sự [1] đề xuất toán tử trên cửa sổ 3×3: so sánh 8 lân cận với điểm trung tâm để được một mã 8 bit, rồi mô tả vùng ảnh bằng histogram các mã và so khớp các phân phối này. Nghiên cứu sau [2] tổng quát hoá thành LBP tròn $(P, R)$ với $P$ điểm lấy mẫu trên đường tròn bán kính $R$ có nội suy, cho phép mô tả kết cấu ở nhiều thang. Bài báo này cũng đưa ra hai ý quan trọng: **mẫu đồng nhất** (uniform, tối đa 2 lần chuyển bit) chiếm phần lớn mã trên ảnh tự nhiên nên có thể gộp các mã còn lại vào một bin mà ít mất thông tin; và phép lấy **min theo xoay vòng bit** tạo đặc trưng bất biến với phép xoay. Vì chỉ dùng dấu của hiệu mức xám, mọi biến thể LBP bất biến với biến đổi độ sáng đơn điệu.
+
+Ahonen và cộng sự [13], [3] là những người đầu tiên đưa LBP vào nhận dạng khuôn mặt. Ảnh mặt được chia thành lưới các vùng; mỗi vùng cho một histogram LBP uniform, và các histogram được nối thành một vector đặc trưng vừa mang thông tin kết cấu, vừa giữ thông tin vị trí. Hai ảnh được so bằng khoảng cách chi bình phương với bộ phân lớp láng giềng gần nhất. Phương pháp này đơn giản, không cần huấn luyện bộ trích đặc trưng, tính nhanh, và cho kết quả tốt hơn các phương pháp đối chứng trên tập FERET, nhất là khi điều kiện chụp thay đổi; nhờ đó nó trở thành một baseline phổ biến cho nhận dạng khuôn mặt trước giai đoạn học sâu.
+
+Đồ án đi theo khung của Ahonen (histogram uniform theo lưới, chi bình phương, 1-NN) và mở rộng ở ba điểm: so sánh đủ bốn biến thể basic, uniform, ri, riu2 cùng nhiều cấu hình $(P, R)$ (mục 6.2); kết hợp LBP với PCA để giảm chiều (mục 6.1); và kiểm tra độ bền của LBP so với các đặc trưng toàn cục khi khuôn mặt bị che (mục 6.4) và trên ảnh ngoài đời của LFW [11] (mục 6.2.4).
 
 ---
 
@@ -28,7 +41,7 @@ Bước căn chỉnh được kiểm chứng bằng hai thí nghiệm (mục 6.2
 
 | Thuộc tính | Giá trị |
 | --- | --- |
-| Nguồn | AT&T Laboratories Cambridge (ORL), bản Olivetti của scikit-learn |
+| Nguồn | AT&T Laboratories Cambridge (ORL) [4], bản Olivetti của scikit-learn [7] |
 | Số người × ảnh/người | 40 × 10 = 400 ảnh |
 | Kích thước | 64×64, ảnh xám, giá trị chuẩn hoá về [0, 1] (bản gốc ORL: 92×112) |
 | Biến đổi trong tập | ánh sáng, biểu cảm (mở/nhắm mắt, cười), có/không đeo kính, nghiêng đầu nhẹ |
@@ -60,7 +73,7 @@ Olivetti được chọn thay cho ORL gốc vì mã tự tải tập này (`data
 
 $$Y = 0.299R + 0.587G + 0.114B$$
 
-Cân bằng histogram kéo giãn độ tương phản để giảm ảnh hưởng của ánh sáng. Với ảnh $N$ điểm ảnh, lượng tử về $L = 256$ mức, $h(k)$ là số điểm ảnh có mức $k$:
+Cân bằng histogram kéo giãn độ tương phản để giảm ảnh hưởng của ánh sáng [6]. Với ảnh $N$ điểm ảnh, lượng tử về $L = 256$ mức, $h(k)$ là số điểm ảnh có mức $k$:
 
 $$\mathrm{cdf}(k) = \sum_{j \le k} h(j), \qquad T(k) = \frac{\mathrm{cdf}(k) - \mathrm{cdf}_{\min}}{N - \mathrm{cdf}_{\min}}$$
 
@@ -74,7 +87,7 @@ trong đó $\mathrm{cdf}_{\min}$ là giá trị cdf tại mức xám nhỏ nhấ
 
 Căn chỉnh đưa 2 mắt của mọi ảnh về cùng một vị trí bằng một phép biến đổi đồng dạng (xoay, co giãn, tịnh tiến). Quy trình trong `align_dataset`:
 
-1. Dò mắt bằng Haar cascade của OpenCV (Viola–Jones) trong 60% phía trên khuôn mặt. Vùng tìm được phóng to tới bề rộng khoảng 200 px trước khi dò, vì cascade mắt kém với ảnh nhỏ.
+1. Dò mắt bằng Haar cascade của OpenCV (Viola–Jones [5]) trong 60% phía trên khuôn mặt. Vùng tìm được phóng to tới bề rộng khoảng 200 px trước khi dò, vì cascade mắt kém với ảnh nhỏ.
 2. Trong các ứng viên, chọn cặp cách nhau ngang ít nhất 20% bề rộng, lệch dọc không quá 15% chiều cao, có tổng diện tích lớn nhất.
 3. Lấy vị trí mắt chuẩn là trung vị của tập dữ liệu: tâm 2 mắt $(c_x^*, c_y^*)$ và khoảng cách $d$. Như vậy căn chỉnh chỉ chỉnh nhỏ quanh vị trí điển hình, không kéo ảnh ra mép.
 4. Loại cặp mắt bất thường: nghiêng quá 20°, khoảng cách lệch quá 25% so với $d$, hoặc tâm lệch quá 12% kích thước ảnh. Ảnh bị loại được giữ nguyên.
@@ -313,17 +326,18 @@ Khi có PCA và LDA của TV2, thí nghiệm sẽ chạy thêm hai đặc trưng
 
 ## Tài liệu tham khảo (phần TV1)
 
-Trích từ trí nhớ, chưa đối chiếu với bản gốc: cần kiểm tra lại tập, số và trang trước khi nộp.
+Đã đối chiếu với DBLP, IEEE Xplore, Springer, JMLR và trang của tác giả (11/12/2026).
 
-1. T. Ojala, M. Pietikäinen, D. Harwood. A comparative study of texture measures with classification based on featured distributions. *Pattern Recognition*, 29(1):51–59, 1996.
-2. T. Ojala, M. Pietikäinen, T. Mäenpää. Multiresolution gray-scale and rotation invariant texture classification with local binary patterns. *IEEE TPAMI*, 24(7):971–987, 2002.
-3. T. Ahonen, A. Hadid, M. Pietikäinen. Face description with local binary patterns: Application to face recognition. *IEEE TPAMI*, 28(12):2037–2041, 2006.
-4. F. Samaria, A. Harter. Parameterisation of a stochastic model for human face identification. *Proc. 2nd IEEE Workshop on Applications of Computer Vision*, 1994. (tập ORL/AT&T)
-5. P. Viola, M. Jones. Rapid object detection using a boosted cascade of simple features. *Proc. CVPR*, 2001. (Haar cascade dùng để dò mắt)
-6. R. C. Gonzalez, R. E. Woods. *Digital Image Processing*, 4th ed., Pearson, 2018. (cân bằng histogram)
-7. F. Pedregosa và cộng sự. Scikit-learn: Machine learning in Python. *JMLR*, 12:2825–2830, 2011. (tải Olivetti, đối chiếu kết quả)
+1. T. Ojala, M. Pietikäinen, D. Harwood. A comparative study of texture measures with classification based on featured distributions. *Pattern Recognition*, 29(1):51–59, 1996. doi:10.1016/0031-3203(95)00067-4
+2. T. Ojala, M. Pietikäinen, T. Mäenpää. Multiresolution gray-scale and rotation invariant texture classification with local binary patterns. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 24(7):971–987, 2002. doi:10.1109/TPAMI.2002.1017623
+3. T. Ahonen, A. Hadid, M. Pietikäinen. Face description with local binary patterns: Application to face recognition. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 28(12):2037–2041, 2006. doi:10.1109/TPAMI.2006.244
+4. F. Samaria, A. Harter. Parameterisation of a stochastic model for human face identification. *Proc. 2nd IEEE Workshop on Applications of Computer Vision*, Sarasota, FL, pp. 138–142, 1994. doi:10.1109/ACV.1994.341300 (tập ORL/AT&T)
+5. P. Viola, M. Jones. Rapid object detection using a boosted cascade of simple features. *Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, vol. 1, pp. I-511–I-518, 2001. (Haar cascade dùng để dò mắt)
+6. R. C. Gonzalez, R. E. Woods. *Digital Image Processing*, 4th ed. Pearson, 2018. ISBN 978-0-13-335672-4. (cân bằng histogram)
+7. F. Pedregosa và cộng sự. Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12:2825–2830, 2011. (tải Olivetti và LFW, đối chiếu kết quả)
 8. C. M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. (giáo trình chính của môn; k-NN mục 2.5.2, kiểm định chéo mục 1.3, PCA chương 12)
-9. M. Turk, A. Pentland. Eigenfaces for recognition. *Journal of Cognitive Neuroscience*, 3(1):71–86, 1991.
-10. P. N. Belhumeur, J. P. Hespanha, D. J. Kriegman. Eigenfaces vs. Fisherfaces: Recognition using class specific linear projection. *IEEE TPAMI*, 19(7):711–720, 1997.
-11. G. B. Huang, M. Ramesh, T. Berg, E. Learned-Miller. Labeled Faces in the Wild: A database for studying face recognition in unconstrained environments. Technical Report 07-49, University of Massachusetts, Amherst, 2007.
-12. G. B. Huang, V. Jain, E. Learned-Miller. Unsupervised joint alignment of complex images. *Proc. ICCV*, 2007. (bản funneled của LFW)
+9. M. Turk, A. Pentland. Eigenfaces for recognition. *Journal of Cognitive Neuroscience*, 3(1):71–86, 1991. doi:10.1162/jocn.1991.3.1.71
+10. P. N. Belhumeur, J. P. Hespanha, D. J. Kriegman. Eigenfaces vs. Fisherfaces: Recognition using class specific linear projection. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 19(7):711–720, 1997. doi:10.1109/34.598228
+11. G. B. Huang, M. Ramesh, T. Berg, E. Learned-Miller. Labeled Faces in the Wild: A database for studying face recognition in unconstrained environments. Technical Report 07-49, University of Massachusetts, Amherst, October 2007.
+12. G. B. Huang, V. Jain, E. Learned-Miller. Unsupervised joint alignment of complex images. *Proc. IEEE International Conference on Computer Vision (ICCV)*, pp. 1–8, 2007. doi:10.1109/ICCV.2007.4408858 (bản funneled của LFW)
+13. T. Ahonen, A. Hadid, M. Pietikäinen. Face recognition with local binary patterns. *Proc. European Conference on Computer Vision (ECCV)*, LNCS 3021, pp. 469–481, Springer, 2004. doi:10.1007/978-3-540-24670-1_36
