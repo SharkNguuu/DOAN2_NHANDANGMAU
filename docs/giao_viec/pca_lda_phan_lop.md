@@ -9,7 +9,7 @@ Bạn phụ trách **giảm chiều PCA/LDA và bài toán nhận dạng có gi�
 
 **Cách làm**
 1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c pca-lda` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
-2. Tải ORL/AT&T vào `data/raw/orl/` (xem `data/README.md`).
+2. Dữ liệu chính là **Olivetti**, tự tải về `data/raw/` lần đầu gọi `data.load_dataset('olivetti')` (khoảng 1,4 MB), không cần tải tay. Mọi bảng kết quả trong báo cáo dùng Olivetti, 5-fold CV phân tầng, `random_state=0` để số liệu của 3 người khớp nhau.
 3. Điền mọi chỗ có `TODO(TV2)` trong `src/pca_lda.py` và `src/classifiers.py`. Khung chạy CV trong `src/pipelines.py` đã viết sẵn.
 4. Kiểm tra: `python -m pytest tests/test_pca_lda_clf.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
 
