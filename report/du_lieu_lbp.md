@@ -6,7 +6,7 @@ Phần này gồm các mục 3, 5.1, nửa LBP của 6.2 và nửa che khuất c
 Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/lbp_experiments.py`, `experiments/alignment_experiment.py`, `experiments/lbp_make_figures.py`.
 
 > **Lưu ý trước khi nộp**
-> - Mọi số liệu ở mục 6 đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py`, rồi thay số.
+> - Mọi số liệu ở mục 6 (cả phần LFW) đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py`, rồi thay số. LFW: thêm `--data lfw --quick` (khoảng 30 phút mỗi lượt).
 > - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo của Thiên khi hoàn thành (demo phải gọi `preprocess.align_face`).
 > - Tài liệu tham khảo được viết từ trí nhớ, cần đối chiếu tập/số/trang.
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
@@ -48,6 +48,12 @@ Olivetti được chọn thay cho ORL gốc vì mã tự tải tập này (`data
 
 *Hình 3.3. Ảnh trung bình (mắt, mũi, miệng vẫn rõ nét cho thấy các ảnh đã được căn giữa), độ lệch chuẩn theo điểm ảnh (lớn nhất ở hai mép ảnh, nơi có nền và tóc, và ở lông mày, vùng mũi–miệng; nhỏ ở má và hốc mắt) và phân bố độ sáng trung bình mỗi ảnh (từ 0,38 đến 0,72, cho thấy điều kiện sáng khác nhau đáng kể).*
 
+**Tập kiểm chứng phụ: LFW.** Olivetti chụp trong phòng, cùng nền, ánh sáng ổn định, nên kết luận rút ra có thể không giữ được trên ảnh thật. Nhóm dùng thêm LFW (Labeled Faces in the Wild) [11]: ảnh người nổi tiếng lấy từ báo chí, ánh sáng, góc mặt, biểu cảm và độ phân giải thay đổi tự nhiên. Mã tự tải bản *funneled* qua `data.load_lfw()` (khoảng 200 MB), giữ người có ít nhất 20 ảnh và lấy ngẫu nhiên tối đa 50 ảnh mỗi người (seed cố định) để các lớp không quá lệch: 62 người, 2 063 ảnh xám 62×47. Mọi bảng chính vẫn dùng Olivetti; LFW chỉ dùng ở mục 6.2.4.
+
+![Ảnh mẫu LFW](figures/lbp/lfw_samples.png)
+
+*Hình 3.4. LFW: 8 người đầu. Hàng trên ảnh gốc, hàng giữa sau cân bằng histogram, hàng dưới sau căn chỉnh theo 2 mắt.*
+
 ### 3.2 Chuyển xám và cân bằng histogram
 
 Ảnh màu (nếu có, như ảnh webcam) được chuyển xám theo độ chói:
@@ -62,7 +68,7 @@ trong đó $\mathrm{cdf}_{\min}$ là giá trị cdf tại mức xám nhỏ nhấ
 
 ![Ảnh và histogram trước, sau cân bằng](figures/lbp/equalize_hist.png)
 
-*Hình 3.4. Ảnh tối nhất trong tập trước và sau cân bằng histogram: histogram được trải gần đều trên [0, 1].*
+*Hình 3.5. Ảnh tối nhất trong tập trước và sau cân bằng histogram: histogram được trải gần đều trên [0, 1].*
 
 ### 3.3 Căn chỉnh khuôn mặt theo 2 mắt
 
@@ -90,13 +96,13 @@ Kết quả trên Olivetti:
 
 ![Điểm mắt dò được](figures/lbp/eye_detection.png)
 
-*Hình 3.5. Cặp mắt do Haar cascade dò được (dấu + đỏ) trên 8 người.*
+*Hình 3.6. Cặp mắt do Haar cascade dò được (dấu + đỏ) trên 8 người.*
 
 ![Ảnh trước và sau căn chỉnh](figures/lbp/alignment.png)
 
-*Hình 3.6. Hàng trên: ảnh gốc; hàng dưới: sau căn chỉnh. Ảnh bị loại ở bước 4 ghi "giữ nguyên".*
+*Hình 3.7. Hàng trên: ảnh gốc; hàng dưới: sau căn chỉnh. Ảnh bị loại ở bước 4 ghi "giữ nguyên".*
 
-Trên Olivetti gốc, thay đổi sau căn chỉnh rất nhỏ (Hình 3.6) vì mắt vốn đã gần vị trí chuẩn. Tác dụng của căn chỉnh thấy rõ khi ảnh bị lệch: Hình 6.2 cho thấy các ảnh bị xoay ±12° được đưa về thẳng, và mục 6.2.3 định lượng mức cải thiện.
+Trên Olivetti gốc, thay đổi sau căn chỉnh rất nhỏ (Hình 3.7) vì mắt vốn đã gần vị trí chuẩn. Tác dụng của căn chỉnh thấy rõ khi ảnh bị lệch: Hình 6.2 cho thấy các ảnh bị xoay ±12° được đưa về thẳng, và mục 6.2.3 định lượng mức cải thiện.
 
 ---
 
@@ -230,6 +236,42 @@ Trên Olivetti gốc, căn chỉnh làm giảm accuracy ở mọi cấu hình. B
 
 **Kết luận.** Căn chỉnh là bước cần thiết khi vị trí, góc mặt thay đổi (ảnh chụp tự do, webcam) và được bật trong các trường hợp đó. Với tập đã căn giữa sẵn như Olivetti, nó không đem lại lợi ích nên các bảng kết quả chính dùng chế độ tắt căn chỉnh.
 
+### 6.2.4 Kiểm chứng trên ảnh ngoài đời (LFW)
+
+Các thí nghiệm của mục 6.2 và 6.4 được chạy lại trên LFW (62 người, 2 063 ảnh; cấu hình rút gọn `--quick`: lưới 4×4, 7×7, 10×10). Mức đoán ngẫu nhiên là 1/62 ≈ 1,6%.
+
+| Cấu hình (1-NN) | Olivetti | LFW, không căn chỉnh | LFW, có căn chỉnh |
+| --- | --- | --- | --- |
+| LBP uniform, lưới tốt nhất | 98,5% (5×5) | 64,4% (10×10) | 61,2% (10×10) |
+| LBP basic, lưới tốt nhất | 98,5% (5×5) | 64,2% (7×7) | 60,4% (10×10) |
+| LBP riu2, lưới 10×10 | 97,8% | 48,0% | 47,7% |
+| LBP tròn uniform (8, 2), lưới 10×10 | – | **65,4%** | **65,6%** |
+| Pixel thô, Euclid | 92,0% | 34,6% | 33,3% |
+
+![Accuracy theo lưới ô trên LFW](figures/lbp/lfw_variant_grid.png)
+
+*Hình 6.4. LFW: accuracy theo kích thước lưới cho 4 biến thể LBP (không căn chỉnh). Số liệu: `outputs/lbp_lfw/lbp_variant_grid.csv`.*
+
+Bốn nhận xét:
+
+1. **Bài toán khó hơn nhiều, nhưng LBP giữ khoảng cách lớn với pixel thô.** Trên Olivetti LBP hơn pixel 6,5 điểm; trên LFW hơn 30 điểm (64,4% so với 34,6%). Histogram cục bộ ít nhạy với ánh sáng và lệch vị trí nhỏ hơn hẳn so sánh từng điểm ảnh.
+2. **Uniform vẫn tương đương basic** với số chiều nhỏ hơn 4 lần; **ri và riu2 kém hẳn** (dưới 50%). Bỏ thông tin hướng cạnh gây hại nhiều hơn trên ảnh thật, nơi các khuôn mặt khác nhau ở chi tiết nhỏ.
+3. **Lưới mịn hơn có lợi** (10×10 tốt nhất, khác với 5×5 ở Olivetti) và **bán kính lớn vẫn giúp**: (8, 2) tăng 1 điểm so với (8, 1).
+4. **Căn chỉnh vẫn không giúp**, vì bản funneled của LFW đã được căn chỉnh sẵn bằng phương pháp *congealing* [12]. Haar cascade dò được mắt ở 1 976/2 063 ảnh nhưng 541 ảnh bị loại ở bước kiểm tra (nhiều hơn hẳn Olivetti do mặt nghiêng, kính râm, tóc che), và với ảnh đã thẳng sẵn thì phép biến đổi chỉ thêm nhiễu. Riêng LBP tròn (8, 2) gần như không đổi (65,4% → 65,6%), cho thấy bán kính lớn bù được sai lệch nhỏ do căn chỉnh. Kết quả này khớp với mục 6.2.3: căn chỉnh chỉ có ích khi ảnh đầu vào chưa được căn, như ảnh webcam.
+
+**Che khuất trên LFW.** Cùng thiết kế như mục 6.4:
+
+| Đặc trưng | Sạch | Kính đen | Khẩu trang | Khối nhiễu 20% |
+| --- | --- | --- | --- | --- |
+| LBP uniform 10×10, chi2 | 64,4% | 61,6% | 61,1% | 56,2% |
+| Pixel thô, Euclid | 34,6% | 23,1% | 12,0% | 31,3% |
+
+![Che khuất trên LFW](figures/lbp/lfw_occlusion.png)
+
+*Hình 6.5. LFW: accuracy khi kiểm thử trên ảnh bị che. Số liệu: `outputs/lbp_lfw/occlusion.csv`.*
+
+LBP mất 3–8 điểm, pixel thô mất tới 2/3 accuracy khi đeo khẩu trang (34,6% → 12,0%). Kết luận về độ bền với che khuất ở mục 6.4 giữ nguyên trên ảnh thật.
+
 ---
 
 ## 6.4 Độ bền với che khuất (nâng cao)
@@ -250,7 +292,7 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 
 ![Ảnh minh hoạ các kiểu che khuất](figures/lbp/occlusion_examples.png)
 
-*Hình 6.4. Hai người ở dạng sạch và với 3 kiểu che khuất.*
+*Hình 6.6. Hai người ở dạng sạch và với 3 kiểu che khuất.*
 
 ### 6.4.2 Kết quả
 
@@ -261,7 +303,7 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 
 ![Accuracy khi kiểm thử trên ảnh bị che](figures/lbp/occlusion.png)
 
-*Hình 6.5. Accuracy khi huấn luyện trên ảnh sạch, kiểm thử trên ảnh bị che. Số liệu: `outputs/lbp/occlusion.csv`.*
+*Hình 6.7. Accuracy khi huấn luyện trên ảnh sạch, kiểm thử trên ảnh bị che. Số liệu: `outputs/lbp/occlusion.csv`.*
 
 LBP bền vì đặc trưng là histogram cục bộ theo từng ô: vùng bị che chỉ làm lệch histogram của vài ô, và độ lệch này gần như như nhau với mọi ảnh huấn luyện, nên không đổi thứ tự láng giềng gần nhất. Các ô không bị che vẫn quyết định kết quả. Pixel thô thì so toàn ảnh bằng khoảng cách Euclid: khẩu trang sáng phủ 30% ảnh tạo ra một sai khác lớn át hẳn khác biệt giữa các người, nên accuracy rơi xuống 48,0%. Kính đen nhỏ hơn nhưng che đúng vùng mắt giàu thông tin, kéo pixel thô xuống 82,3%.
 
@@ -283,3 +325,5 @@ Trích từ trí nhớ, chưa đối chiếu với bản gốc: cần kiểm tra
 8. C. M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. (giáo trình chính của môn; k-NN mục 2.5.2, kiểm định chéo mục 1.3, PCA chương 12)
 9. M. Turk, A. Pentland. Eigenfaces for recognition. *Journal of Cognitive Neuroscience*, 3(1):71–86, 1991.
 10. P. N. Belhumeur, J. P. Hespanha, D. J. Kriegman. Eigenfaces vs. Fisherfaces: Recognition using class specific linear projection. *IEEE TPAMI*, 19(7):711–720, 1997.
+11. G. B. Huang, M. Ramesh, T. Berg, E. Learned-Miller. Labeled Faces in the Wild: A database for studying face recognition in unconstrained environments. Technical Report 07-49, University of Massachusetts, Amherst, 2007.
+12. G. B. Huang, V. Jain, E. Learned-Miller. Unsupervised joint alignment of complex images. *Proc. ICCV*, 2007. (bản funneled của LFW)

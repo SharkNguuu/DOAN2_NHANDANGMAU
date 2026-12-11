@@ -5,6 +5,12 @@
 - Tự tải về `data/raw/` lần đầu gọi `src.data.load_dataset("olivetti")` (khoảng 1,4 MB, qua scikit-learn). Không cần tải tay.
 - Mọi kết quả trong báo cáo dùng tập này.
 
+## LFW – tập kiểm chứng phụ
+- Labeled Faces in the Wild: ảnh người nổi tiếng chụp ngoài đời (ánh sáng, góc mặt, biểu cảm thay đổi thật).
+- Tự tải về `data/raw/lfw_home/` lần đầu gọi `src.data.load_dataset("lfw")` (tải khoảng 200 MB, chiếm khoảng 290 MB, mất 1–2 phút).
+- `load_lfw()` mặc định: người có ≥ 20 ảnh (62 người), tối đa 50 ảnh/người lấy ngẫu nhiên với seed cố định → 2 063 ảnh 62×47.
+- Dùng để kiểm tra kết luận rút từ Olivetti có giữ được trên ảnh thật không; bảng kết quả chính vẫn là Olivetti.
+
 ## ORL / AT&T gốc (tuỳ chọn)
 - 40 người × 10 ảnh, ảnh xám 92×112, định dạng `.pgm`.
 - Tải từ Kaggle (tìm "AT&T Database of Faces" / "ORL faces") hoặc nguồn khác của AT&T Cambridge.
