@@ -1,4 +1,4 @@
-"""Sinh hình minh hoạ cho báo cáo (report/figures/lbp/) từ tập Olivetti.
+"""Sinh hình minh hoạ cho báo cáo (report/figures/lbp/) từ tập Olivetti (và LFW nếu đã tải).
 
 Chạy:  python experiments/lbp_make_figures.py
 Hình kết quả (biểu đồ khảo sát, che khuất) được chép từ outputs/ nếu đã chạy lbp_experiments.py.
@@ -106,6 +106,23 @@ def main():
             p = ROOT / "outputs" / src_dir / name
             if p.exists():  # luôn chép đè để biểu đồ theo kết quả mới nhất
                 shutil.copy(p, OUT / name)
+
+    # 9. LFW (tập kiểm chứng phụ): chỉ vẽ khi đã tải về data/raw/lfw_home
+    if (ROOT / "data" / "raw" / "lfw_home").exists():
+        Xl, yl, nl = data.load_lfw()
+        idx = [np.flatnonzero(yl == c)[0] for c in range(8)]
+        Xlp = preprocess_dataset(Xl, equalize=True, align=False)
+        Xla, info_l = preprocess_dataset(Xl, equalize=True, align=True, return_info=True)
+        viz.show_images([Xl[i] for i in idx] + [Xlp[i] for i in idx] + [Xla[i] for i in idx],
+                        [nl[yl[i]].split()[-1] for i in idx] + ["cân bằng"] * 8
+                        + ["căn chỉnh" if info_l["align_ok"][i] else "giữ nguyên" for i in idx],
+                        ncols=8, save=OUT / "lfw_samples.png")
+        plt.close("all")
+        for src_dir, name, dst in (("lbp_lfw", "lbp_variant_grid.png", "lfw_variant_grid.png"),
+                                   ("lbp_lfw", "occlusion.png", "lfw_occlusion.png")):
+            q = ROOT / "outputs" / src_dir / name
+            if q.exists():
+                shutil.copy(q, OUT / dst)
 
     print("Đã ghi:", ", ".join(sorted(f.name for f in OUT.iterdir())))
 

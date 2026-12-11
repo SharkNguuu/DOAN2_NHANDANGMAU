@@ -9,7 +9,7 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
 
 **Cách làm**
 1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c kmeans-gmm` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
-2. Dữ liệu chính là **Olivetti**, tự tải về `data/raw/` lần đầu gọi `data.load_dataset('olivetti')` (khoảng 1,4 MB), không cần tải tay. Mọi bảng kết quả trong báo cáo dùng Olivetti, 5-fold CV phân tầng, `random_state=0` để số liệu của 3 người khớp nhau.
+2. Dữ liệu chính là **Olivetti**, tự tải về `data/raw/` lần đầu gọi `data.load_dataset('olivetti')` (khoảng 1,4 MB), không cần tải tay. Mọi bảng kết quả trong báo cáo dùng Olivetti, 5-fold CV phân tầng, `random_state=0` để số liệu của 3 người khớp nhau. **Việc phụ (khi phần chính đã xong):** chạy lại thí nghiệm của bạn trên LFW (`data.load_dataset('lfw')`, 62 người, 2 063 ảnh chụp ngoài đời, tự tải) để báo cáo so sánh độ sụt giữa ảnh chụp trong phòng (Olivetti) và ảnh thật. Bảng kết quả chính vẫn là Olivetti.
 3. Điền mọi chỗ có `TODO(TV3)` trong `src/clustering.py` và `demo/webcam_demo.py`.
 4. Kiểm tra: `python -m pytest tests/test_clustering.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
 5. Trong lúc chờ LBP của Thông và PCA/LDA của Tuấn, chạy thử phân cụm trên ảnh làm phẳng hoặc `data.make_synthetic_faces()`.
