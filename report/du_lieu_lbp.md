@@ -1,12 +1,13 @@
 # Báo cáo phần TV1: Dữ liệu, tiền xử lý và đặc trưng LBP
 
-Người viết: Trần Ngọc Thông (TV1) · Cập nhật: 10/12/2026
+Người viết: Trần Ngọc Thông (TV1) · Cập nhật: 11/12/2026
 
 Phần này gồm các mục 3, 5.1, nửa LBP của 6.2 và nửa che khuất của 6.4 trong báo cáo nhóm (xem [outline.md](outline.md)); Thiên (TV3) ghép vào bản cuối.
-Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/lbp_experiments.py`, `experiments/lbp_make_figures.py`.
+Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/lbp_experiments.py`, `experiments/alignment_experiment.py`, `experiments/lbp_make_figures.py`.
 
 > **Lưu ý trước khi nộp**
-> - Mọi số liệu ở mục 6 đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và thay số.
+> - Mọi số liệu ở mục 6 đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py`, rồi thay số.
+> - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo của Thiên khi hoàn thành (demo phải gọi `preprocess.align_face`).
 > - Tài liệu tham khảo được viết từ trí nhớ, cần đối chiếu tập/số/trang.
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
 > - Hình trong `figures/lbp/` sinh lại bằng `python experiments/lbp_make_figures.py`.
@@ -15,7 +16,13 @@ Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments
 
 ## 3. Dữ liệu và tiền xử lý
 
-Nhóm dùng tập Olivetti (bản 64×64 của ORL/AT&T): 400 ảnh của 40 người. Tiền xử lý mặc định gồm chuyển xám và cân bằng histogram. Căn chỉnh theo 2 mắt đã được cài và thử, nhưng không bật mặc định vì làm giảm độ chính xác trên tập này (mục 6.2.3).
+Nhóm dùng tập Olivetti (bản 64×64 của ORL/AT&T): 400 ảnh của 40 người. Pipeline tiền xử lý gồm 3 bước, theo thứ tự:
+
+1. **Chuyển xám** (mục 3.2).
+2. **Căn chỉnh theo 2 mắt và chuẩn hoá kích thước** (mục 3.3): dò mắt, đưa 2 mắt về vị trí chuẩn bằng phép biến đổi đồng dạng.
+3. **Cân bằng histogram** (mục 3.2).
+
+Bước căn chỉnh được kiểm chứng bằng hai thí nghiệm (mục 6.2.3). Trên ảnh bị lệch vị trí và góc, căn chỉnh khôi phục accuracy của LBP từ 78,8% lên 93,5%. Trên Olivetti gốc, ảnh đã được căn giữa sẵn từ khi thu thập nên căn chỉnh không còn gì để sửa và làm giảm nhẹ accuracy (98,5% → 96,8%). Vì vậy các bảng kết quả trên Olivetti dùng chế độ tắt căn chỉnh (`align=False`), còn ảnh chụp tự do như demo webcam bật căn chỉnh.
 
 ### 3.1 Tập dữ liệu
 
@@ -88,6 +95,8 @@ Kết quả trên Olivetti:
 ![Ảnh trước và sau căn chỉnh](figures/lbp/alignment.png)
 
 *Hình 3.6. Hàng trên: ảnh gốc; hàng dưới: sau căn chỉnh. Ảnh bị loại ở bước 4 ghi "giữ nguyên".*
+
+Trên Olivetti gốc, thay đổi sau căn chỉnh rất nhỏ (Hình 3.6) vì mắt vốn đã gần vị trí chuẩn. Tác dụng của căn chỉnh thấy rõ khi ảnh bị lệch: Hình 6.2 cho thấy các ảnh bị xoay ±12° được đưa về thẳng, và mục 6.2.3 định lượng mức cải thiện.
 
 ---
 
@@ -163,7 +172,7 @@ THUẬT TOÁN LBPExtractor(X, method, grid = (g, g), P, R)
 
 ## 6.2 Khảo sát đặc trưng LBP
 
-LBP uniform với lưới 5×5 đạt 98,5% accuracy, bằng LBP basic nhưng chỉ cần 1 475 chiều thay vì 6 400. LBP tròn với bán kính lớn hơn tăng thêm lên 99,2%. Căn chỉnh theo 2 mắt làm giảm accuracy khoảng 1–2 điểm trên Olivetti. Mọi số liệu: 5-fold CV phân tầng, 1-NN khoảng cách chi2, cân bằng histogram; trung bình ± độ lệch chuẩn qua 5 fold.
+LBP uniform với lưới 5×5 đạt 98,5% accuracy, bằng LBP basic nhưng chỉ cần 1 475 chiều thay vì 6 400. LBP tròn với bán kính lớn hơn tăng thêm lên 99,2%. Căn chỉnh theo 2 mắt khôi phục 15 điểm accuracy trên ảnh bị lệch, nhưng giảm 1–2 điểm trên Olivetti gốc vốn đã căn giữa. Mọi số liệu: 5-fold CV phân tầng, 1-NN khoảng cách chi2 [8], cân bằng histogram; trung bình ± độ lệch chuẩn qua 5 fold.
 
 ### 6.2.1 Biến thể và kích thước lưới
 
@@ -189,6 +198,27 @@ Tăng bán kính giúp nhiều hơn tăng số điểm lấy mẫu: $R$ lớn h�
 
 ### 6.2.3 Ảnh hưởng của căn chỉnh
 
+Căn chỉnh được đánh giá trong hai tình huống: ảnh đã căn giữa sẵn (Olivetti gốc) và ảnh bị lệch vị trí, góc như khi chụp tự do.
+
+**(a) Ảnh bị lệch.** Mỗi ảnh Olivetti được biến đổi ngẫu nhiên (seed cố định): xoay đều trong ±12°, co giãn trong ±10%, dịch trong ±6% kích thước ảnh; viền điền bằng giá trị mép. Sau đó so sánh 3 điều kiện với cùng cách chia 5-fold: ảnh gốc, ảnh lệch không căn chỉnh, ảnh lệch có căn chỉnh (`experiments/alignment_experiment.py`).
+
+| Đặc trưng | Gốc | Lệch | Lệch + căn chỉnh |
+| --- | --- | --- | --- |
+| LBP uniform 5×5, 1-NN chi2 | 98,5% ± 1,2 | 78,8% ± 2,1 | **93,5% ± 2,8** |
+| Pixel thô, 1-NN Euclid | 92,0% ± 2,4 | 49,0% ± 4,1 | **82,3% ± 3,8** |
+
+![Ảnh lệch và sau căn chỉnh](figures/lbp/alignment_perturbed_examples.png)
+
+*Hình 6.2. Sáu ảnh bị xoay nhiều nhất: hàng trên ảnh gốc, hàng giữa sau khi làm lệch, hàng dưới sau căn chỉnh.*
+
+![Accuracy theo điều kiện căn chỉnh](figures/lbp/alignment_perturbed.png)
+
+*Hình 6.3. Accuracy trên ảnh gốc, ảnh lệch và ảnh lệch đã căn chỉnh. Số liệu: `outputs/lbp/alignment_perturbed.csv`.*
+
+Làm lệch ảnh làm LBP mất gần 20 điểm và pixel thô mất 43 điểm, vì cả hai đều so sánh theo vị trí: LBP so histogram từng ô của lưới, pixel so từng điểm ảnh. Khi mặt bị xoay hay dịch, mắt và miệng rơi sang ô khác. Căn chỉnh dò được mắt ở 400/400 ảnh lệch, đưa 364 ảnh về vị trí chuẩn (36 ảnh bị loại ở bước kiểm tra và giữ nguyên), và khôi phục 14,7 điểm cho LBP, 33,3 điểm cho pixel thô. Phần còn thiếu so với ảnh gốc đến từ 36 ảnh không căn chỉnh được, sai số dò mắt, và vùng viền bị điền sau khi biến đổi.
+
+**(b) Olivetti gốc.**
+
 | Cấu hình | Không căn chỉnh | Có căn chỉnh |
 | --- | --- | --- |
 | LBP basic, lưới tốt nhất | 98,5% (5×5) | 96,7% (4×4) |
@@ -196,7 +226,9 @@ Tăng bán kính giúp nhiều hơn tăng số điểm lấy mẫu: $R$ lớn h�
 | LBP tròn tốt nhất | 99,2% (8, 3) | 98,2% (8, 3) |
 | Pixel thô, 1-NN Euclid | 92,0% | 89,7% |
 
-Căn chỉnh làm giảm accuracy ở mọi cấu hình. Ba nguyên nhân: Olivetti đã được căn giữa sẵn nên không còn nhiều sai lệch để sửa; điểm mắt do Haar cascade dò trên ảnh 64×64 lệch vài điểm ảnh, nhất là với người đeo kính, nên phép biến đổi thêm sai lệch thay vì bớt; và nội suy làm ảnh mờ nhẹ, mất bớt chi tiết vân mà LBP dựa vào. Căn chỉnh vẫn cần cho ảnh chụp tự do (webcam, ảnh tự thu thập), nơi vị trí và góc mặt thay đổi nhiều.
+Trên Olivetti gốc, căn chỉnh làm giảm accuracy ở mọi cấu hình. Ba nguyên nhân: Olivetti đã được căn giữa sẵn nên không còn nhiều sai lệch để sửa; điểm mắt do Haar cascade dò trên ảnh 64×64 lệch vài điểm ảnh, nhất là với người đeo kính, nên phép biến đổi thêm sai lệch thay vì bớt; và nội suy làm ảnh mờ nhẹ, mất bớt chi tiết vân mà LBP dựa vào.
+
+**Kết luận.** Căn chỉnh là bước cần thiết khi vị trí, góc mặt thay đổi (ảnh chụp tự do, webcam) và được bật trong các trường hợp đó. Với tập đã căn giữa sẵn như Olivetti, nó không đem lại lợi ích nên các bảng kết quả chính dùng chế độ tắt căn chỉnh.
 
 ---
 
@@ -218,7 +250,7 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 
 ![Ảnh minh hoạ các kiểu che khuất](figures/lbp/occlusion_examples.png)
 
-*Hình 6.2. Hai người ở dạng sạch và với 3 kiểu che khuất.*
+*Hình 6.4. Hai người ở dạng sạch và với 3 kiểu che khuất.*
 
 ### 6.4.2 Kết quả
 
@@ -229,11 +261,11 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 
 ![Accuracy khi kiểm thử trên ảnh bị che](figures/lbp/occlusion.png)
 
-*Hình 6.3. Accuracy khi huấn luyện trên ảnh sạch, kiểm thử trên ảnh bị che. Số liệu: `outputs/lbp/occlusion.csv`.*
+*Hình 6.5. Accuracy khi huấn luyện trên ảnh sạch, kiểm thử trên ảnh bị che. Số liệu: `outputs/lbp/occlusion.csv`.*
 
 LBP bền vì đặc trưng là histogram cục bộ theo từng ô: vùng bị che chỉ làm lệch histogram của vài ô, và độ lệch này gần như như nhau với mọi ảnh huấn luyện, nên không đổi thứ tự láng giềng gần nhất. Các ô không bị che vẫn quyết định kết quả. Pixel thô thì so toàn ảnh bằng khoảng cách Euclid: khẩu trang sáng phủ 30% ảnh tạo ra một sai khác lớn át hẳn khác biệt giữa các người, nên accuracy rơi xuống 48,0%. Kính đen nhỏ hơn nhưng che đúng vùng mắt giàu thông tin, kéo pixel thô xuống 82,3%.
 
-Khi có PCA và LDA của TV2, thí nghiệm sẽ chạy thêm hai đặc trưng này (`--occ-features lbp,pixel,pca,lda`). Dự kiến chúng kém bền như pixel thô vì cũng là biến đổi tuyến tính toàn cục của ảnh; điều này cần số liệu xác nhận.
+Khi có PCA và LDA của TV2, thí nghiệm sẽ chạy thêm hai đặc trưng này (`--occ-features lbp,pixel,pca,lda`). Dự kiến chúng kém bền như pixel thô vì Eigenfaces [9] và Fisherfaces [10] đều là phép chiếu tuyến tính toàn cục của ảnh: một vùng bị che làm thay đổi mọi toạ độ sau khi chiếu. Điều này cần số liệu xác nhận.
 
 ---
 
@@ -248,3 +280,6 @@ Trích từ trí nhớ, chưa đối chiếu với bản gốc: cần kiểm tra
 5. P. Viola, M. Jones. Rapid object detection using a boosted cascade of simple features. *Proc. CVPR*, 2001. (Haar cascade dùng để dò mắt)
 6. R. C. Gonzalez, R. E. Woods. *Digital Image Processing*, 4th ed., Pearson, 2018. (cân bằng histogram)
 7. F. Pedregosa và cộng sự. Scikit-learn: Machine learning in Python. *JMLR*, 12:2825–2830, 2011. (tải Olivetti, đối chiếu kết quả)
+8. C. M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. (giáo trình chính của môn; k-NN mục 2.5.2, kiểm định chéo mục 1.3, PCA chương 12)
+9. M. Turk, A. Pentland. Eigenfaces for recognition. *Journal of Cognitive Neuroscience*, 3(1):71–86, 1991.
+10. P. N. Belhumeur, J. P. Hespanha, D. J. Kriegman. Eigenfaces vs. Fisherfaces: Recognition using class specific linear projection. *IEEE TPAMI*, 19(7):711–720, 1997.

@@ -101,9 +101,10 @@ def main():
 
     # 8. Biểu đồ kết quả (nếu đã chạy thí nghiệm)
     for src_dir in ("lbp",):
-        for name in ("lbp_variant_grid.png", "occlusion.png"):
+        for name in ("lbp_variant_grid.png", "occlusion.png", "alignment_perturbed.png",
+                     "alignment_perturbed_examples.png"):
             p = ROOT / "outputs" / src_dir / name
-            if p.exists() and not (OUT / name).exists():
+            if p.exists():  # luôn chép đè để biểu đồ theo kết quả mới nhất
                 shutil.copy(p, OUT / name)
 
     print("Đã ghi:", ", ".join(sorted(f.name for f in OUT.iterdir())))

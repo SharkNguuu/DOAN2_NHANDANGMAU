@@ -6,7 +6,7 @@ TV1: Trần Ngọc Thông · TV2: Đồng Thanh Tuấn · TV3: Lương Trọng T
 |---|---|---|---|
 | 1 | Giới thiệu: bài toán, mục tiêu, đóng góp | Cả nhóm | 1 |
 | 2 | Khảo sát ngắn: Eigenfaces (Turk & Pentland 1991), Fisherfaces (Belhumeur 1997), LBP (Ojala 2002; Ahonen 2006), FaceNet/ArcFace | Cả nhóm | 2 |
-| 3 | Dữ liệu: ORL, thống kê, ảnh mẫu, tiền xử lý, căn chỉnh | Thông (TV1) | 1.5 |
+| 3 | Dữ liệu: Olivetti (ORL), thống kê, ảnh mẫu, tiền xử lý, căn chỉnh (kèm thí nghiệm ảnh lệch) | Thông (TV1) | 1.5 |
 | 4 | Thiết kế hệ thống: sơ đồ pipeline, cấu trúc mã | Thiên (TV3) | 1 |
 | 5.1 | Phương pháp – LBP (công thức, uniform, ri, histogram lưới, pseudocode) | Thông (TV1) | 2 |
 | 5.2 | Phương pháp – PCA, LDA (công thức, pseudocode, Eigen/Fisherfaces) | Tuấn (TV2) | 2.5 |
