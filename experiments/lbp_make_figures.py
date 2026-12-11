@@ -1,7 +1,7 @@
-"""[TV1] Sinh hình minh hoạ cho báo cáo (report/figures/tv1/) từ tập Olivetti.
+"""Sinh hình minh hoạ cho báo cáo (report/figures/lbp/) từ tập Olivetti.
 
-Chạy:  python experiments/tv1_make_figures.py
-Hình kết quả (biểu đồ khảo sát, che khuất) được chép từ outputs/ nếu đã chạy tv1_lbp_experiments.py.
+Chạy:  python experiments/lbp_make_figures.py
+Hình kết quả (biểu đồ khảo sát, che khuất) được chép từ outputs/ nếu đã chạy lbp_experiments.py.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from src.lbp import grid_histogram, lbp_image  # noqa: E402
 from src.occlusion import KINDS, occlude_dataset  # noqa: E402
 from src.preprocess import align_dataset, detect_eyes, estimate_eye_position, preprocess_dataset  # noqa: E402
 
-OUT = ROOT / "report" / "figures" / "tv1"
+OUT = ROOT / "report" / "figures" / "lbp"
 
 
 def main():
@@ -100,7 +100,7 @@ def main():
     plt.close("all")
 
     # 8. Biểu đồ kết quả (nếu đã chạy thí nghiệm)
-    for src_dir in ("tv1_olivetti_noalign", "tv1"):
+    for src_dir in ("lbp",):
         for name in ("lbp_variant_grid.png", "occlusion.png"):
             p = ROOT / "outputs" / src_dir / name
             if p.exists() and not (OUT / name).exists():

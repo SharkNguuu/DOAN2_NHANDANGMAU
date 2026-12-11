@@ -8,10 +8,10 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
 - Giữ nguyên giao diện đã có trong khung (`fit`, `predict`, `fit_predict`, thuộc tính `labels_`).
 
 **Cách làm**
-1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c tv3-clustering` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
+1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c kmeans-gmm` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
 2. Tải ORL/AT&T vào `data/raw/orl/` (xem `data/README.md`).
 3. Điền mọi chỗ có `TODO(TV3)` trong `src/clustering.py` và `demo/webcam_demo.py`.
-4. Kiểm tra: `python -m pytest tests/test_tv3_clustering.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
+4. Kiểm tra: `python -m pytest tests/test_clustering.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
 5. Trong lúc chờ LBP của Thông và PCA/LDA của Tuấn, chạy thử phân cụm trên ảnh làm phẳng hoặc `data.make_synthetic_faces()`.
 
 **Việc cần làm**
@@ -32,7 +32,7 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
    - Quay video demo khoảng 1 phút.
    - Nếu còn thời gian: làm baseline đặc trưng học sâu (FaceNet) để so với LBP.
 7. **Ghép sản phẩm** (tuần 4–5):
-   - Notebook tổng `notebooks/main.ipynb`: chạy được từ đầu đến cuối.
+   - Phân cụm làm trong `notebooks/kmeans_gmm.ipynb`; notebook nộp `notebooks/main.ipynb` ghép từ `lbp.ipynb`, `pca_lda.ipynb`, `kmeans_gmm.ipynb`, chạy được từ đầu đến cuối.
    - README.
    - Báo cáo PDF 15–20 trang theo `report/outline.md`: ghép phần của Thông và Tuấn; có bảng phân công và tỷ lệ đóng góp; có khai báo sử dụng AI.
    - Slide khoảng 15 phút.
@@ -45,4 +45,4 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
 - Tuần 4: demo webcam, ghép notebook.
 - Tuần 5: ghép báo cáo và slide, tập trình bày.
 
-Xong phần nào thì push nhánh `tv3-clustering` và tạo pull request hoặc báo nhóm để gộp vào `main`.
+Xong phần nào thì push nhánh `kmeans-gmm` và tạo pull request hoặc báo nhóm để gộp vào `main`.
