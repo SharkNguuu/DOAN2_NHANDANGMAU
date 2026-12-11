@@ -65,7 +65,7 @@ def test_lda_pipeline_accepts_explicit_pre_pca_dimension(faces):
 
 
 def test_dimension_sweep_exports_lda_embeddings_after_pre_pca(faces):
-    from experiments.tv2_experiments import run_dimension_sweep
+    from experiments.pca_lda_experiments import run_dimension_sweep
 
     X, y, _ = faces
     rows, embeddings = run_dimension_sweep(
@@ -75,6 +75,74 @@ def test_dimension_sweep_exports_lda_embeddings_after_pre_pca(faces):
     assert len(rows) == 8
     assert embeddings["lda_pre_pca_dim"] == 10
     assert embeddings["lda_1"].shape == (len(y), 1)
+    assert embeddings["embedding_fit"].item() == "out_of_fold"
+
+
+def test_default_lda_pipeline_uses_100_pca_and_caps_small_train():
+    rng = np.random.default_rng(19)
+    X = rng.normal(size=(120, 150))
+    y = np.repeat(np.arange(3), 40)
+    fitted = pipelines.make_pipeline("lda", classifiers.KNNClassifier(1)).fit(X, y)
+    assert isinstance(fitted.steps[1], pipelines.PCAForLDA)
+    assert fitted.steps[1].n_components_ == 100
+    assert fitted.steps[2].pca_first is False
+
+    small = pipelines.make_pipeline(
+        "lda", classifiers.KNNClassifier(1)
+    ).fit(X[:20, :30], np.repeat(np.arange(4), 5))
+    assert small.steps[1].n_components_ == 16
+
+
+def test_dimension_sweep_exports_only_out_of_fold_lda_fits(monkeypatch):
+    import experiments.pca_lda_experiments as experiments
+
+    rng = np.random.default_rng(20)
+    X = rng.normal(size=(40, 12))
+    y = np.repeat(np.arange(4), 10)
+    fit_sizes = []
+    base_lda = experiments.LDA
+
+    class FitSizeRecorder(base_lda):
+        def fit(self, X_fit, y_fit):
+            fit_sizes.append(len(X_fit))
+            return super().fit(X_fit, y_fit)
+
+    monkeypatch.setattr(experiments, "LDA", FitSizeRecorder)
+    _, embeddings = experiments.run_dimension_sweep(
+        X, y, pca_dims=(2,), lda_dims=(1,), n_splits=2,
+        random_state=0, softmax_iterations=1, lda_pca_dim=5,
+    )
+    assert fit_sizes and all(size == 20 for size in fit_sizes)
+    assert embeddings["embedding_fit"].item() == "out_of_fold"
+    assert embeddings["lda_1"].shape == (len(y), 1)
+
+
+def test_clustering_embedding_fits_train_and_projects_only_test(monkeypatch):
+    import experiments.pca_lda_experiments as experiments
+
+    rng = np.random.default_rng(21)
+    X = rng.normal(size=(40, 12))
+    y = np.repeat(np.arange(4), 10)
+    fit_sizes = []
+    base_lda = experiments.LDA
+
+    class FitSizeRecorder(base_lda):
+        def fit(self, X_fit, y_fit):
+            fit_sizes.append(len(X_fit))
+            return super().fit(X_fit, y_fit)
+
+    monkeypatch.setattr(experiments, "LDA", FitSizeRecorder)
+    embeddings = experiments.make_clustering_test_embeddings(
+        X, y, n_splits=2, random_state=0, lda_pca_dim=5, lda_dims=(1, 3),
+    )
+
+    assert fit_sizes == [20]
+    assert embeddings["embedding_fit"].item() == "train_fit_test_projection"
+    assert embeddings["labels"].shape == (20,)
+    assert embeddings["lda_1"].shape == (20, 1)
+    assert embeddings["lda_3"].shape == (20, 3)
+    assert not set(embeddings["fit_indices"]) & set(embeddings["sample_indices"])
+    np.testing.assert_array_equal(embeddings["labels"], y[embeddings["sample_indices"]])
 
 
 def test_cross_validate_fits_transformers_on_train_fold_only(faces):

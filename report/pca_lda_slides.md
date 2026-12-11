@@ -14,11 +14,11 @@
 - PCA căn tâm ảnh, phân rã thin SVD; `λ=σ²/(N−1)`, Eigenfaces là các hàng của `Vᵀ`.
 - Chọn 90–95% phương sai cần 81–134 chiều trên các train fold; kiểm tra reconstruction khớp tổng trị riêng bỏ (sai số số học < `6e-14`).
 - LDA tính `S_W`, `S_B`, tối ưu `J(w)=wᵀS_Bw / wᵀS_Ww`.
-- PCA tiền xử lý trước LDA được khảo sát; 100 chiều cho kết quả tốt và ổn định hơn 280 chiều mặc định trong dữ liệu thử.
+- PCA tiền xử lý trước LDA được khảo sát; pipeline hiện mặc định 100 chiều, tốt và ổn định hơn baseline 280 chiều.
 - Fisherfaces giải `S_Bw=λS_Ww` có ridge; tối đa `C−1=39` chiều phân biệt.
 - So với sklearn: PCA top-10 cosine nhỏ nhất 1.000; LDA cùng PCA projection cosine nhỏ nhất 0.999998.
 
-**Hình gợi ý:** `outputs/pca_eigenfaces.png`, `outputs/lda_fisherfaces.png` và mũi tên PCA→LDA.
+**Hình:** `figures/pca_lda/eigenfaces.png`, `figures/pca_lda/fisherfaces.png` và mũi tên PCA→LDA.
 
 ## Slide 3 — Bộ phân lớp và kiểm soát đánh giá
 
@@ -38,19 +38,19 @@
 - So sánh holdout: Softmax và LogisticRegression cùng accuracy `0.8375`, dự đoán trùng `93.75%`.
 - Với k-NN, `k=1` trùng sklearn `100%`; ở `k=3`, các dự đoán khác đều rơi vào ca hòa phiếu.
 
-**Hình gợi ý:** `outputs/confusion_best.png` và bar chart accuracy của tám cấu hình.
+**Hình:** `figures/pca_lda/confusion_matrix.png` và bảng accuracy trong `tables/pca_lda/cv_results.md`.
 
 ## Slide 5 — Số chiều, khuyến nghị và giới hạn
 
-- PCA: điểm gối khoảng 30–50; 50 chiều giữ 83.27% phương sai và cho accuracy k-NN `0.9175`, Softmax `0.9575`.
+- PCA: điểm gối khoảng 30–50; fold 0 giữ 84.22% phương sai ở 50 chiều, với accuracy k-NN `0.9175` và Softmax `0.9575`.
 - Thử bỏ PC1–PC3 không cải thiện ổn định; ở k=100, k-NN đổi `0.9200→0.9300`, Softmax giữ `0.9575`. Pixel không z-score; PCA được fit bên trong từng fold.
 - Tăng lên 100–200 chiều gần như không tăng kết quả; Softmax dao động nhẹ.
 - PCA trước LDA 100 chiều cho 1-NN `0.9675 ± 0.0127`; 280 chiều giảm còn `0.5200 ± 0.0839` trên Olivetti 64×64.
 - Sau PCA 100, LDA + k-NN đạt `0.9700` ở khoảng 30 chiều; giới hạn lý thuyết vẫn là 39.
 - k-NN tốt nhất tại `k=1`; loss Softmax giảm nhanh hơn trong dải learning rate 0.01→0.2.
-- Đây là kết quả Olivetti 64×64; cần chạy lại trên ảnh ORL gốc 92×112 nếu đó là dữ liệu báo cáo chính thức.
+- Embedding LDA cho phân cụm được tạo out-of-fold; nhãn test không tham gia fit LDA của chính mẫu đó.
 
-**Hình gợi ý:** `outputs/dim_sweep_pca.png`, `outputs/dim_sweep_lda.png`, `outputs/lda_pre_pca_sweep.png`, `outputs/knn_k_sweep.png`.
+**Hình:** `figures/pca_lda/pca_dimension_sweep.png`, `figures/pca_lda/lda_dimension_sweep.png`, `figures/pca_lda/lda_pre_pca_sweep.png`, `figures/pca_lda/knn_k_sweep.png`.
 
 ## Khai báo hỗ trợ AI
 

@@ -56,12 +56,47 @@ class StandardScaler:
         return (X - self.mean_) / self.std_
 
 
+class PCAForLDA:
+    """PCA trước Fisherfaces, tối đa 100 chiều và tự co theo hạng train fold."""
+
+    def __init__(self, n_components: int = 100):
+        if isinstance(n_components, (bool, np.bool_)) or not isinstance(
+                n_components, (int, np.integer)) or n_components < 1:
+            raise ValueError("n_components phải là số nguyên dương")
+        self.n_components = int(n_components)
+
+    def fit(self, X, y=None):
+        from .pca_lda import PCA
+
+        X = np.asarray(X, dtype=np.float64)
+        if X.ndim != 2 or not len(X):
+            raise ValueError("X phải là ma trận mẫu 2 chiều không rỗng")
+        if y is None:
+            raise ValueError("PCAForLDA cần nhãn train để xác định hạng within-class")
+        y = np.asarray(y)
+        if y.ndim != 1 or len(y) != len(X):
+            raise ValueError("y phải có một nhãn cho mỗi mẫu trong X")
+        max_rank = min(X.shape[1], len(X) - len(np.unique(y)))
+        if max_rank < 1:
+            raise ValueError("PCA trước LDA cần có ít nhất một chiều khả dụng")
+        self.pca_ = PCA(min(self.n_components, max_rank)).fit(X)
+        self.n_components_ = self.pca_.n_components_
+        self.n_features_in_ = self.pca_.n_features_in_
+        return self
+
+    def transform(self, X):
+        X = np.asarray(X, dtype=np.float64)
+        if X.ndim != 2 or X.shape[1] != self.n_features_in_:
+            raise ValueError(f"X phải có shape (n_samples, {self.n_features_in_})")
+        return self.pca_.transform(X)
+
+
 def make_pipeline(feature: str, classifier, pca_dim=None, lda_dim=None,
                   lbp_method: str = "uniform", lbp_grid=(7, 7)) -> Pipeline:
     """Ghép đặc trưng và classifier.
 
-    Với ``feature="lda"``, ``pca_dim`` là số chiều PCA tiền xử lý Fisherfaces;
-    nếu bỏ qua, LDA dùng hành vi mặc định PCA xuống N-C chiều.
+    Với ``feature="lda"``, mặc định PCA tiền xử lý Fisherfaces giữ tối đa
+    100 chiều (tự co theo hạng train fold); có thể truyền ``pca_dim`` để chọn khác.
     """
     from .lbp import LBPExtractor
     from .pca_lda import LDA, PCA
@@ -72,10 +107,8 @@ def make_pipeline(feature: str, classifier, pca_dim=None, lda_dim=None,
         steps = [Flatten(), PCA(pca_dim)]
     elif feature == "lda":
         steps = [Flatten()]
-        if pca_dim is None:
-            steps.append(LDA(lda_dim))
-        else:
-            steps.extend([PCA(pca_dim), LDA(lda_dim, pca_first=False)])
+        pca = PCAForLDA(100) if pca_dim is None else PCA(pca_dim)
+        steps.extend([pca, LDA(lda_dim, pca_first=False)])
     elif feature == "lbp+pca":
         steps = [LBPExtractor(lbp_method, lbp_grid), PCA(pca_dim)]
     else:

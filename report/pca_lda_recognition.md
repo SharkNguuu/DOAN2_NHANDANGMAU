@@ -2,7 +2,7 @@
 
 ## Thiết lập thí nghiệm
 
-Thí nghiệm dùng Olivetti Faces, bản 64×64 của ORL, gồm 400 ảnh xám của 40 người, mỗi người 10 ảnh. Repo không có thư mục `data/raw/orl/` chứa ảnh 92×112, vì vậy kết quả dưới đây là trên bản Olivetti đã tải vào `data/raw/` theo hướng dẫn trong repo. Trước khi nộp báo cáo nhóm, cần chạy lại trên đúng bộ 92×112 nếu nhóm yêu cầu bộ ảnh gốc.
+Thí nghiệm dùng Olivetti Faces 64×64, gồm 400 ảnh xám của 40 người, mỗi người 10 ảnh. Đây là bộ dữ liệu chính của nhóm; mọi kết quả dưới đây dùng cùng bộ này.
 
 Ảnh được cân bằng histogram theo từng ảnh, không căn chỉnh bằng Haar. Seed là 0. Bài toán nhận dạng dùng 5-fold stratified CV; mỗi fold có 320 ảnh train và 80 ảnh test. Pipeline tạo reducer mới trong từng fold. PCA/LDA chỉ fit trên train, sau đó transform train và test; Softmax tính trung bình và độ lệch chuẩn từ train fold. LBP là phép biến đổi xác định, không ước lượng tham số từ tập dữ liệu.
 
@@ -67,7 +67,7 @@ LDA chọn hướng làm lớn tỉ số Fisher
 J(w)=\frac{w^TS_Bw}{w^TS_Ww}.
 \]
 
-Các hướng phân biệt là nghiệm của `S_B w = λ S_W w`, sắp theo trị riêng giảm dần. Với dữ liệu ảnh, `S_W` suy biến khi số đặc trưng lớn so với số mẫu. Fisherfaces xử lý bằng PCA trước: giữ nhiều nhất `N−C` thành phần, tính `S_W` và `S_B` trong tọa độ PCA, cộng ridge nhỏ theo tỉ lệ dữ liệu vào `S_W`, rồi giải generalized eigenproblem bằng `scipy.linalg.eigh`. Vì hạng của `S_B` không quá `C−1`, LDA có tối đa `C−1` thành phần.
+Các hướng phân biệt là nghiệm của `S_B w = λ S_W w`, sắp theo trị riêng giảm dần. Với dữ liệu ảnh, `S_W` suy biến khi số đặc trưng lớn so với số mẫu. Fisherfaces xử lý bằng PCA trước: giữ nhiều nhất `N−C` thành phần, tính `S_W` và `S_B` trong tọa độ PCA, cộng ridge nhỏ theo tỉ lệ dữ liệu vào `S_W`, rồi giải generalized eigenproblem bằng `scipy.linalg.eigh`. Pipeline nhận dạng mặc định chọn `min(100, D, N−C)` thành phần PCA; có thể truyền `pca_dim` để thay đổi. Vì hạng của `S_B` không quá `C−1`, LDA có tối đa `C−1` thành phần.
 
 `S_W`/`S_B` được lưu trong không gian PCA giảm chiều (`scatter_space_="pca_reduced"`); `components_` được chiếu ngược về D đặc trưng gốc để transform và vẽ Fisherfaces. Nếu đầu vào là histogram LBP, LDA vẫn chạy nhưng vector chiếu ngược không phải ảnh khuôn mặt để diễn giải trực quan.
 
@@ -76,7 +76,7 @@ Các hướng phân biệt là nghiệm của `S_B w = λ S_W w`, sắp theo tr�
 ```text
 fit(X, y):
     μ ← mean(X); C ← số lớp
-    P ← PCA(min(D, N − C)).fit(X).components
+    P ← PCA(min(100, D, N − C)).fit(X).components
     Z ← (X − μ) @ P.T
     tính S_W và S_B từ các mẫu Z và nhãn y
     λ, W ← generalized_eigh(S_B, S_W + ridge·I)
@@ -87,7 +87,7 @@ transform(X): return (X − μ) @ components.T
 
 *Hỗ trợ AI cho mục này: diễn giải công thức PCA/LDA, gợi ý xử lý suy biến bằng PCA trước LDA và rà soát các kiểm tra trị riêng/không gian con.*
 
-Trong thí nghiệm Olivetti, PCA giữ được 55.96% phương sai ở 10 chiều, 83.27% ở 50 chiều, 91.31% ở 100 chiều và 97.13% ở 200 chiều. Các ảnh trung bình, 16 Eigenfaces, 16 Fisherfaces, đường phương sai tích lũy và tái tạo `k=10/50/100` được lưu trong `outputs/`.
+Trên fold 0, PCA giữ được 56.23% phương sai ở 10 chiều, 84.22% ở 50 chiều, 92.37% ở 100 chiều và 98.09% ở 200 chiều. Các ảnh trung bình, 16 Eigenfaces, 16 Fisherfaces, đường phương sai tích lũy và tái tạo `k=10/50/100` được lưu cùng báo cáo trong `figures/pca_lda/`.
 
 Trên 5 train fold (320 ảnh mỗi fold), chọn ngưỡng phương sai 90% cần 81–82 thành phần; ngưỡng 95% cần 132–134. Hình tái tạo dùng fold 0: PCA chỉ fit trên 320 ảnh train và tái tạo ảnh test bằng `k=10/50/100`. Với trị riêng mẫu `λ_j=σ_j²/(N_train−1)`, kiểm tra trên ảnh train cho
 
@@ -97,11 +97,15 @@ Trên 5 train fold (320 ảnh mỗi fold), chọn ngưỡng phương sai 90% c�
 \qquad \mathrm{MSE}_{pixel}=\frac{1}{D}\frac{N_{train}-1}{N_{train}}\sum_{j>k}\lambda_j.
 \]
 
-Nếu dùng trị riêng hiệp phương sai tổng thể `λ_j^(pop)=(N_train−1)λ_j/N_train`, sai số bình phương theo ảnh đúng bằng tổng các trị riêng bị bỏ `Σ_(j>k) λ_j^(pop)`. Sai khác lớn nhất giữa hai vế đo được qua mọi fold và `k=10/50/100` là `5.68×10⁻¹⁴`. Bảng fold-level lưu ở `outputs/pca_reconstruction_diagnostics.csv`.
+Nếu dùng trị riêng hiệp phương sai tổng thể `λ_j^(pop)=(N_train−1)λ_j/N_train`, sai số bình phương theo ảnh đúng bằng tổng các trị riêng bị bỏ `Σ_(j>k) λ_j^(pop)`. Sai khác lớn nhất giữa hai vế đo được qua mọi fold và `k=10/50/100/200` là `5.68×10⁻¹⁴`. Bảng fold-level lưu ở [pca_reconstruction_diagnostics.csv](tables/pca_lda/pca_reconstruction_diagnostics.csv).
 
-![Eigenfaces](../outputs/pca_eigenfaces.png)
+![Eigenfaces](figures/pca_lda/eigenfaces.png)
 
-![Fisherfaces](../outputs/lda_fisherfaces.png)
+![Fisherfaces](figures/pca_lda/fisherfaces.png)
+
+![PCA cumulative variance](figures/pca_lda/pca_cumulative_variance.png)
+
+![PCA reconstruction](figures/pca_lda/pca_reconstruction.png)
 
 ## 5.3 k-NN và Softmax Regression
 
@@ -168,16 +172,7 @@ lặp qua n_iter:
 
 Bảng báo cáo trung bình accuracy và F1 macro qua 5 fold; `±` là độ lệch chuẩn accuracy giữa các fold. Thời gian là trung bình giây trên mỗi fold, đo trên cùng máy và chỉ nên dùng để so sánh tương đối ở lần chạy này.
 
-| Đặc trưng | Bộ phân lớp | Accuracy mean ± std | F1 macro | Train (s/fold) | Predict (s/fold) |
-|---|---|---:|---:|---:|---:|
-| LBP | Softmax | 0.9950 ± 0.0061 | 0.9947 | 1.3568 | 0.0341 |
-| LBP | k-NN | 0.9800 ± 0.0100 | 0.9753 | 0.1410 | 1.0493 |
-| LBP+PCA | Softmax | **0.9975 ± 0.0050** | **0.9973** | 0.3920 | 0.0335 |
-| LBP+PCA | k-NN | 0.9650 ± 0.0146 | 0.9610 | 0.2792 | 0.0365 |
-| LDA (PCA 100) | Softmax | 0.9600 ± 0.0094 | 0.9560 | 0.3390 | 0.0038 |
-| LDA (PCA 100) | k-NN | 0.9675 ± 0.0127 | 0.9653 | 0.2727 | 0.0066 |
-| PCA | Softmax | 0.9600 ± 0.0200 | 0.9560 | 0.3801 | 0.0037 |
-| PCA | k-NN | 0.9175 ± 0.0257 | 0.9075 | 0.2826 | 0.0063 |
+Bảng được sinh trực tiếp từ script: [CV results](tables/pca_lda/cv_results.md) ([CSV](tables/pca_lda/cv_results.csv)).
 
 LBP+PCA + Softmax là cấu hình tốt nhất trên thiết lập này, với 399/400 dự đoán đúng trong confusion matrix gộp. Lỗi còn lại là ảnh người `s10` bị đoán thành `s8`. LBP giữ thông tin cấu trúc cục bộ theo vùng, còn PCA nén vector histogram trước khi phân lớp; trong kết quả này việc nén vừa giảm thời gian Softmax so với LBP trực tiếp, vừa cho accuracy nhỉnh hơn. LBP trực tiếp cũng rất tốt, nhưng dự đoán k-NN chậm hơn nhiều do so sánh histogram 2891 chiều. k-NN PCA cho kết quả khá tốt với `k=1`; khi số chiều đã thấp, dự đoán rất nhanh.
 
@@ -185,30 +180,21 @@ Kết quả ban đầu của LDA + 1-NN giảm mạnh khi PCA giữ đủ `N−C
 
 Kiểm tra scatter trên fold train đầu tiên làm rõ điều kiện số: ma trận `S_W` không regularize có condition number khoảng `5.05×10²` ở PCA 100, nhưng khoảng `1.07×10⁸` ở PCA 280 (trị riêng nhỏ nhất xấp xỉ `5.4×10⁻⁵`, lớn nhất `5.8×10³`). Vì vậy hướng có within-class variance rất nhỏ bị khuếch đại trong bài toán trị riêng tổng quát; ridge có mặt để ổn định nhưng không thay thế việc chọn dimension phù hợp.
 
-![Confusion matrix tốt nhất](../outputs/confusion_best.png)
+![Confusion matrix tốt nhất](figures/pca_lda/confusion_matrix.png)
 
 ### Đối chiếu scikit-learn
 
 PCA và LDA so không gian con bằng cosine giữa các cơ sở trực chuẩn hóa. Với LDA, hai thuật toán được fit trong cùng PCA `N−C` projection; so trực tiếp Fisherfaces có PCA trước với sklearn LDA chạy trên ảnh gốc sẽ là so sánh hai bài toán khác nhau.
 
-| So sánh | Kết quả |
-|---|---:|
-| PCA top-10: cosine trung bình / nhỏ nhất | 1.000000 / 1.000000 |
-| LDA top-10 cùng PCA projection: cosine trung bình / nhỏ nhất | 1.000000 / 0.999998 |
-| k-NN, k=3 holdout: accuracy của mình / sklearn | 0.7375 / 0.6625 |
-| k-NN, k=3: dự đoán trùng | 82.50% |
-| k-NN, k=1 holdout: accuracy của mình / sklearn | 0.7500 / 0.7500 |
-| k-NN, k=1: dự đoán trùng | 100.00% |
-| Softmax / LogisticRegression holdout: accuracy của mình / sklearn | 0.8375 / 0.8375 |
-| Softmax / LogisticRegression: dự đoán trùng | 93.75% |
+Bảng đối chiếu được sinh trực tiếp từ script: [sklearn comparison](tables/pca_lda/sklearn_comparison.md) ([CSV](tables/pca_lda/sklearn_comparison.csv)).
 
 Phép đối chiếu bộ phân lớp dùng cùng split phân tầng seed 0 và PCA 10 chiều. Với k=3, có 18/80 trường hợp hòa phiếu; cả 14 dự đoán khác nhau giữa hai cài đặt đều nằm trong nhóm hòa, không có khác biệt ngoài hòa phiếu. Cài đặt TV2 phá hòa bằng tổng khoảng cách nhỏ nhất; sklearn chọn theo thứ tự lớp nhỏ nhất. Với k=1, dự đoán trùng 100%. Softmax dùng `lr=0.5`, 1000 vòng lặp trong phép đối chiếu; sklearn LogisticRegression dùng đặc trưng được z-score trên train và `C=1/(N_train·l2)`. Hai mô hình đạt cùng accuracy trên holdout.
 
-Ảnh kết quả bạn gửi có thêm holdout PCA→LDA→1-NN: PCA trước LDA 60/100/150/200/280 chiều lần lượt đạt 0.9625/0.9875/0.9875/0.9625/0.7375; sklearn LDA + 1-NN trên holdout đó đạt 0.725 so với 0.7375 của TV2 ở chiều 280. Đây là kết quả holdout được cung cấp riêng, không gộp vào bảng 5-fold bên trên. Trong lần chạy hiện tại trên Olivetti 64×64, sweep 5-fold cho các giá trị tương ứng là 0.9650/0.9675/0.9625/0.9575/0.5200; cần chạy lại cùng ảnh ORL 92×112 và cùng split trước khi dùng chung một bảng báo cáo.
+Ảnh kết quả bạn gửi có thêm holdout PCA→LDA→1-NN: PCA trước LDA 60/100/150/200/280 chiều lần lượt đạt 0.9625/0.9875/0.9875/0.9625/0.7375; sklearn LDA + 1-NN trên holdout đó đạt 0.725 so với 0.7375 ở chiều 280. Đây là kết quả holdout được cung cấp riêng, không gộp vào bảng 5-fold bên trên. Sweep 5-fold trên Olivetti cho các giá trị tương ứng là 0.9650/0.9675/0.9625/0.9575/0.5200.
 
 ### Rà soát rò rỉ và kết quả cao
 
-Accuracy tốt nhất 99.75% cao nhưng dưới ngưỡng 99.9%. Pipeline tạo transformer mới trên mỗi fold; test bổ sung xác nhận transformer nhận đúng 64/80 mẫu train trong từng fold của fixture. LBP không học thống kê từ toàn tập; extractor biến đổi từng ảnh độc lập. Confusion matrix tổng có 400 dự đoán, tương ứng mọi ảnh xuất hiện đúng một lần ở test. Vì vậy kết quả không xuất phát từ việc PCA/LDA fit trên toàn bộ dữ liệu. Tuy nhiên, đây vẫn là bản Olivetti 64×64 và cần đối chiếu thêm trên ảnh ORL 92×112 trước khi kết luận cho bộ dữ liệu cuối của nhóm.
+Accuracy tốt nhất 99.75% cao nhưng dưới ngưỡng 99.9%. Pipeline tạo transformer mới trên mỗi fold; test bổ sung xác nhận transformer nhận đúng 64/80 mẫu train trong từng fold của fixture. LBP không học thống kê từ toàn tập; extractor biến đổi từng ảnh độc lập. Confusion matrix tổng có 400 dự đoán, tương ứng mọi ảnh xuất hiện đúng một lần ở test. Vì vậy kết quả không xuất phát từ việc PCA/LDA fit trên toàn bộ dữ liệu.
 
 *Hỗ trợ AI cho mục này: tổng hợp bảng và confusion matrix từ kết quả chạy, rà soát fold split và giúp phân tích chênh lệch giữa các bộ phân lớp.*
 
@@ -216,42 +202,33 @@ Accuracy tốt nhất 99.75% cao nhưng dưới ngưỡng 99.9%. Pipeline tạo 
 
 Trong PCA, 5→50 chiều làm accuracy k-NN tăng từ 0.6300 lên 0.9175, sau đó gần bão hòa: 100 chiều đạt 0.9200 và 200 chiều vẫn 0.9200. Softmax đạt 0.9575 ở 50, 100 và 150 chiều; 200 chiều giảm nhẹ còn 0.9550. Điểm gối thực dụng nằm khoảng 30–50 chiều: tăng thêm thành phần vẫn giữ phương sai nhưng hầu như không tăng accuracy. Các hướng phương sai thấp có thể chứa nhiễu, nên thêm chiều không đảm bảo phân biệt tốt hơn.
 
-| PCA dims | 5 | 10 | 20 | 30 | 50 | 75 | 100 | 150 | 200 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| k-NN accuracy | .6300 | .8250 | .8875 | .9125 | .9175 | .9175 | .9200 | .9200 | .9200 |
-| Softmax accuracy | .4100 | .7200 | .9025 | .9300 | .9575 | .9500 | .9575 | .9575 | .9550 |
+Bảng tóm tắt và các fold scores được sinh tự động: [PCA dimension sweep](tables/pca_lda/pca_dimension_sweep.md) ([CSV đầy đủ](tables/pca_lda/dimension_sweep.csv)).
 
 ### Thử bỏ PC1–PC3
 
 Theo gợi ý trên slide, mình chạy thêm ablation giữ cùng số tọa độ `k`, so PC1…PCk với PC4…PC(k+3). PCA vẫn được fit riêng trên train của từng fold, không chuẩn hóa z-score pixel. Bỏ ba PC đầu không cải thiện nhất quán: ở `k=50`, k-NN gần như giữ nguyên còn Softmax giảm nhẹ; ở `k=100`, k-NN tăng 1 điểm phần trăm và Softmax giữ cùng accuracy trung bình.
 
-| k | PC1…PCk: k-NN | PC4…PC(k+3): k-NN | PC1…PCk: Softmax | PC4…PC(k+3): Softmax |
-|---:|---:|---:|---:|---:|
-| 50 | 0.9175 ± 0.0257 | 0.9200 ± 0.0150 | 0.9600 ± 0.0200 | 0.9450 ± 0.0127 |
-| 100 | 0.9200 ± 0.0292 | 0.9300 ± 0.0203 | 0.9575 ± 0.0061 | 0.9575 ± 0.0150 |
+Bảng ablation và các fold scores được sinh tự động: [PCA component ablation](tables/pca_lda/pca_component_ablation.md) ([CSV đầy đủ](tables/pca_lda/pca_component_ablation.csv)).
 
-Để kiểm tra diễn giải “các PC đầu chủ yếu là độ sáng”, mình tính tương quan tuyệt đối giữa score của từng PC và độ sáng trung bình mỗi ảnh sau cân bằng histogram. Trung bình qua các fold: PC1 `0.057`, PC2 `0.361`, PC3 `0.523`. Trên pipeline này, số liệu không ủng hộ việc mặc định bỏ cả ba PC; giữ chúng làm lựa chọn mặc định và chỉ bỏ khi ablation trên dữ liệu mục tiêu cho thấy có lợi. Chi tiết ở `outputs/pca_component_ablation.csv` và `outputs/pca_brightness_correlation.csv`.
+Để kiểm tra diễn giải “các PC đầu chủ yếu là độ sáng”, mình tính tương quan tuyệt đối giữa score của từng PC và độ sáng trung bình mỗi ảnh sau cân bằng histogram. Trung bình qua các fold: PC1 `0.057`, PC2 `0.361`, PC3 `0.523`. Trên pipeline này, số liệu không ủng hộ việc mặc định bỏ cả ba PC; giữ chúng làm lựa chọn mặc định và chỉ bỏ khi ablation trên dữ liệu mục tiêu cho thấy có lợi. Chi tiết ở [pca_brightness_correlation.csv](tables/pca_lda/pca_brightness_correlation.csv).
 
 LDA chỉ có tối đa 39 chiều vì có 40 lớp. Với PCA tiền xử lý 100 chiều, k-NN tăng lên 0.9625 ở 24 chiều và đạt 0.9700 ở 30 chiều; Softmax đạt 0.9675 ở 30 chiều rồi dao động đến `C−1`. Sweep PCA trước LDA cho 1-NN đạt 0.9650 ± 0.0215 ở 60 chiều, cao nhất 0.9675 ± 0.0127 ở 100 chiều, rồi giảm nhẹ ở 150–200; giữ 280 chiều làm accuracy tụt còn 0.5200 ± 0.0839. Khuyến nghị PCA tiền xử lý 100 chiều, sau đó chọn khoảng 30 chiều LDA nếu ưu tiên giảm kích thước. Dù toán học cho phép tối đa `C−1`, accuracy không nhất thiết tăng đơn điệu đến chiều cuối.
 
-| PCA trước LDA | 60 | 100 | 150 | 200 | 280 (`N−C`) |
-|---|---:|---:|---:|---:|---:|
-| 1-NN accuracy mean | .9650 | **.9675** | .9625 | .9575 | .5200 |
-| 1-NN accuracy std | .0215 | **.0127** | .0237 | .0257 | .0839 |
+Bảng PCA trước LDA và các fold scores được sinh tự động: [LDA pre-PCA sweep](tables/pca_lda/lda_pre_pca_sweep.md) ([CSV](tables/pca_lda/lda_pre_pca_sweep.csv)). Chi tiết số chiều LDA nằm trong [LDA dimension sweep](tables/pca_lda/lda_dimension_sweep.md) ([CSV](tables/pca_lda/dimension_sweep.csv)).
 
-![Sweep PCA](../outputs/dim_sweep_pca.png)
+![Sweep PCA](figures/pca_lda/pca_dimension_sweep.png)
 
-![Sweep số chiều LDA](../outputs/dim_sweep_lda.png)
+![Sweep số chiều LDA](figures/pca_lda/lda_dimension_sweep.png)
 
-![PCA tiền xử lý trước LDA](../outputs/lda_pre_pca_sweep.png)
+![PCA tiền xử lý trước LDA](figures/pca_lda/lda_pre_pca_sweep.png)
 
-Với PCA 50 chiều, k-NN đạt tốt nhất ở `k=1` (0.9175); accuracy giảm dần khi k tăng: `k=3` là 0.9000, `k=5` là 0.8675 và `k=11` là 0.7900. Trong sweep learning rate Softmax 250 vòng lặp, loss cuối giảm từ 2.4463 (`lr=0.01`) xuống 0.5721 (`0.05`), 0.2381 (`0.1`) và 0.1047 (`0.2`). Learning rate cao hơn hội tụ nhanh hơn trong dải khảo sát này; cần tiếp tục theo dõi loss và kiểm tra phân kỳ nếu mở rộng dải.
+Với PCA 50 chiều, k-NN đạt tốt nhất ở `k=1` (0.9175); accuracy giảm dần khi k tăng: `k=3` là 0.9000, `k=5` là 0.8675 và `k=11` là 0.7900. Sweep learning rate Softmax dùng 5-fold, 250 vòng lặp: accuracy tăng từ 0.9275 (`lr=0.01`) lên 0.9600 (`lr=0.2`); loss train trung bình giảm từ 2.4207 xuống 0.0975. Bảng k-NN ở [knn_k_sweep.md](tables/pca_lda/knn_k_sweep.md) ([CSV](tables/pca_lda/knn_k_sweep.csv)), bảng Softmax ở [softmax_learning_rates.md](tables/pca_lda/softmax_learning_rates.md) ([CSV](tables/pca_lda/softmax_learning_rates.csv)).
 
-![Sweep k-NN](../outputs/knn_k_sweep.png)
+![Sweep k-NN](figures/pca_lda/knn_k_sweep.png)
 
-![Learning rate Softmax](../outputs/softmax_learning_rates.png)
+![Learning rate Softmax](figures/pca_lda/softmax_learning_rates.png)
 
-Dữ liệu CV được lưu ở `outputs/dim_sweep_results.csv`, sweep PCA trước LDA ở `outputs/lda_pre_pca_sweep.csv`; k-NN và loss được lưu ở `outputs/knn_k_sweep.csv`, `outputs/softmax_lr_sweep.csv`. File `outputs/tv2_embeddings_for_tv3.npz` chứa nhãn và các embedding PCA/LDA fit trên toàn bộ dữ liệu với cùng trục số chiều; LDA embedding dùng PCA tiền xử lý 100 chiều. TV3 có thể dùng file này cho phân cụm; đây là embedding exploratory toàn tập, không phải output train/test của CV.
+Dữ liệu và bảng được sinh lại bằng `python experiments/pca_lda_report.py`, lưu trong [tables/pca_lda](tables/pca_lda/). Script tạo `outputs/clustering_embeddings_test.npz` cho Thiên: PCA 100 chiều và LDA được fit trên 320 mẫu train của fold đầu, sau đó chỉ chiếu 80 mẫu test. Các tọa độ test dùng chung một hệ trục; file lưu nhãn test để tính purity cùng chỉ số mẫu train/test nhằm kiểm tra không giao nhau. Nhãn test không được truyền vào `PCA.fit` hoặc `LDA.fit`.
 
 *Hỗ trợ AI cho mục này: thiết kế sweep tái sử dụng reducer fit trong từng fold, xuất embedding cho TV3 và viết mã vẽ error bar.*
 

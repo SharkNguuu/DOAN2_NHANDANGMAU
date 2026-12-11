@@ -45,16 +45,19 @@ def pairwise_distances(A: np.ndarray, B: np.ndarray,
         if np.any(A < 0) or np.any(B < 0):
             raise ValueError("chi2 chỉ được định nghĩa cho histogram không âm")
         n_pairs = max(len(A) * len(B), 1)
-        chunk_size = max(1, min(A.shape[1], 4_000_000 // n_pairs))
+        chunk_size = max(1, min(A.shape[1], 50_000_000 // n_pairs))
         distances = np.zeros((len(A), len(B)), dtype=np.float64)
         eps = 1e-12
         for start in range(0, A.shape[1], chunk_size):
             stop = min(start + chunk_size, A.shape[1])
             a = A[:, None, start:stop]
             b = B[None, :, start:stop]
-            numerator = (a - b) ** 2
-            denominator = a + b + eps
-            distances += 0.5 * np.sum(numerator / denominator, axis=2)
+            numerator = a - b
+            np.square(numerator, out=numerator)
+            denominator = a + b
+            denominator += eps
+            np.divide(numerator, denominator, out=numerator)
+            distances += 0.5 * np.sum(numerator, axis=2)
         return distances
     raise ValueError("metric phải là 'euclidean', 'cosine' hoặc 'chi2'")
 
