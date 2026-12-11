@@ -203,7 +203,7 @@ def occlusion_experiment(X, y, features, method, grid, args, out: Path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", default="orl", choices=["orl", "olivetti", "synthetic"])
+    ap.add_argument("--data", default="orl", choices=["orl", "olivetti", "lfw", "synthetic"])
     ap.add_argument("--align", action="store_true", help="căn chỉnh mặt theo 2 mắt trước khi trích đặc trưng")
     ap.add_argument("--no-equalize", action="store_true")
     ap.add_argument("--splits", type=int, default=5)

@@ -23,7 +23,7 @@ python -m pip install -r requirements.txt
 - Cài mất khoảng 10 phút, chủ yếu do `jupyter`. OpenCV phải là bản 4.x (bản 5 bỏ Haar cascade).
 - VS Code: chọn interpreter `.venv\Scripts\python.exe` (Ctrl+Shift+P → *Python: Select Interpreter*); notebook chọn kernel `.venv`.
 
-Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải về `data/raw/` lần đầu gọi `data.load_olivetti()`. Muốn dùng ORL gốc 92×112 thì giải nén vào `data/raw/orl/` (xem [data/README.md](data/README.md)).
+Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải về `data/raw/` lần đầu gọi `data.load_olivetti()`. Tập kiểm chứng phụ **LFW** (ảnh ngoài đời, 62 người) tự tải qua `data.load_dataset("lfw")`, khoảng 200 MB. Muốn dùng ORL gốc 92×112 thì giải nén vào `data/raw/orl/` (xem [data/README.md](data/README.md)).
 
 ## Chạy
 
