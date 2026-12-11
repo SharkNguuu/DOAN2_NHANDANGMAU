@@ -29,6 +29,7 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
    - Điểm cộng: tự cài kernel PCA.
 6. **Demo (điểm cộng)**:
    - `demo/webcam_demo.py`: Haar cascade, rồi tiền xử lý, rồi pipeline tốt nhất của Tuấn. Gán "Unknown" nếu khoảng cách vượt ngưỡng.
+     Tiền xử lý mỗi khung hình phải **bật căn chỉnh**: gọi `preprocess.align_face(img, out_size)` (dò mặt, dò mắt, đưa 2 mắt về vị trí chuẩn) rồi `equalize_hist`. Báo cáo mục 3 và 6.2.3 đã ghi là demo webcam dùng căn chỉnh, vì ảnh webcam lệch vị trí và góc nhiều hơn Olivetti.
    - Quay video demo khoảng 1 phút.
    - Nếu còn thời gian: làm baseline đặc trưng học sâu (FaceNet) để so với LBP.
 7. **Ghép sản phẩm** (tuần 4–5):
