@@ -8,10 +8,10 @@ Bạn phụ trách **giảm chiều PCA/LDA và bài toán nhận dạng có gi�
 - Giữ nguyên giao diện kiểu sklearn đã có (`fit` trả về `self`, `transform`, `predict`), vì Thiên (TV3) dùng PCA/LDA của bạn cho phân cụm.
 
 **Cách làm**
-1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c tv2-pca-lda` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
+1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c pca-lda` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
 2. Tải ORL/AT&T vào `data/raw/orl/` (xem `data/README.md`).
 3. Điền mọi chỗ có `TODO(TV2)` trong `src/pca_lda.py` và `src/classifiers.py`. Khung chạy CV trong `src/pipelines.py` đã viết sẵn.
-4. Kiểm tra: `python -m pytest tests/test_tv2_pca_lda_clf.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
+4. Kiểm tra: `python -m pytest tests/test_pca_lda_clf.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
 
 **Việc cần làm**
 1. **PCA** (Eigenfaces):
@@ -35,7 +35,7 @@ Bạn phụ trách **giảm chiều PCA/LDA và bài toán nhận dạng có gi�
 5. **Khảo sát số chiều**:
    - Vẽ accuracy theo số chiều PCA (5…200) và LDA (1…C−1), với cả 2 bộ phân lớp.
    - Thêm khảo sát k của k-NN và learning rate của Softmax.
-6. **Notebook**: điền mục 3, 4, 4.1 trong `notebooks/main.ipynb`. Lưu hình vào `outputs/`.
+6. **Notebook**: làm trong `notebooks/pca_lda.ipynb`. Lưu hình vào `outputs/`.
 7. **Báo cáo** (xem `report/outline.md`):
    - Mục 5.2 PCA/LDA: công thức, pseudocode.
    - Mục 5.3 k-NN/Softmax.
@@ -50,4 +50,4 @@ Bạn phụ trách **giảm chiều PCA/LDA và bài toán nhận dạng có gi�
 - Tuần 4: khảo sát số chiều, đối chiếu sklearn.
 - Tuần 5: báo cáo và slide.
 
-Xong phần nào thì push nhánh `tv2-pca-lda` và tạo pull request hoặc báo nhóm để gộp vào `main`.
+Xong phần nào thì push nhánh `pca-lda` và tạo pull request hoặc báo nhóm để gộp vào `main`.
