@@ -75,12 +75,43 @@ def load_olivetti(data_home: str | os.PathLike | None = None):
     return d.images.astype(np.float32), d.target.astype(int), names
 
 
+def load_lfw(data_home: str | os.PathLike | None = None, min_faces_per_person: int = 20,
+             max_per_person: int | None = 50, resize: float = 0.5, random_state: int = 0):
+    """LFW (Labeled Faces in the Wild), tập nhỏ: ảnh người nổi tiếng chụp ngoài đời.
+
+    Dùng sklearn.datasets chỉ để TẢI dữ liệu (bản funneled, khoảng 200 MB, lưu vào data/raw/),
+    không dùng cho phần lõi. Ảnh được cắt quanh mặt theo mặc định của sklearn rồi thu nhỏ
+    theo `resize` (0.5 -> 62x47).
+    - min_faces_per_person: chỉ giữ người có ít nhất bấy nhiêu ảnh (20 -> 62 người).
+    - max_per_person: lấy ngẫu nhiên tối đa bấy nhiêu ảnh mỗi người (seed cố định) để các lớp
+      không quá lệch (bản gốc có người tới 530 ảnh). None = giữ tất cả.
+    Trả về X (N, H, W) float32 [0,1], y, class_names.
+    """
+    from sklearn.datasets import fetch_lfw_people
+    home = Path(data_home) if data_home is not None else PROJECT_ROOT / "data" / "raw"
+    d = fetch_lfw_people(data_home=str(home), min_faces_per_person=min_faces_per_person,
+                         resize=resize, color=False, funneled=True)
+    X = d.images.astype(np.float32)
+    if X.max() > 1.0:          # tuỳ phiên bản sklearn, ảnh có thể ở thang 0-255
+        X /= 255.0
+    y = d.target.astype(int)
+    if max_per_person is not None:
+        rng = np.random.default_rng(random_state)
+        keep = np.concatenate([np.sort(rng.permutation(np.flatnonzero(y == c))[:max_per_person])
+                               for c in np.unique(y)])
+        X, y = X[keep], y[keep]
+    names = [str(n) for n in d.target_names]
+    return X, y, names
+
+
 def load_dataset(name: str = "orl"):
-    """Tiện ích chọn tập dữ liệu theo tên: "orl" | "olivetti" | "synthetic"."""
+    """Tiện ích chọn tập dữ liệu theo tên: "orl" | "olivetti" | "lfw" | "synthetic"."""
     if name == "orl":
         return load_orl()
     if name == "olivetti":
         return load_olivetti()
+    if name == "lfw":
+        return load_lfw()
     if name == "synthetic":
         return make_synthetic_faces(n_classes=20, n_per_class=10, shape=(64, 56))
     raise ValueError(f"Tập dữ liệu không hỗ trợ: {name}")
