@@ -9,7 +9,7 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
 
 **Cách làm**
 1. Chấp nhận lời mời GitHub, clone repo https://github.com/SharkNguuu/DOAN2_NHANDANGMAU rồi tạo nhánh: `git switch -c kmeans-gmm` (làm theo từng bước trong `docs/giao_viec/HUONG_DAN_GIT.md`), rồi cài môi trường: `pip install -r requirements.txt`.
-2. Tải ORL/AT&T vào `data/raw/orl/` (xem `data/README.md`).
+2. Dữ liệu chính là **Olivetti**, tự tải về `data/raw/` lần đầu gọi `data.load_dataset('olivetti')` (khoảng 1,4 MB), không cần tải tay. Mọi bảng kết quả trong báo cáo dùng Olivetti, 5-fold CV phân tầng, `random_state=0` để số liệu của 3 người khớp nhau.
 3. Điền mọi chỗ có `TODO(TV3)` trong `src/clustering.py` và `demo/webcam_demo.py`.
 4. Kiểm tra: `python -m pytest tests/test_clustering.py -v`. Phải chuyển hết từ *skipped* sang *passed*; test này đối chiếu trực tiếp với sklearn.
 5. Trong lúc chờ LBP của Thông và PCA/LDA của Tuấn, chạy thử phân cụm trên ảnh làm phẳng hoặc `data.make_synthetic_faces()`.
@@ -29,6 +29,7 @@ Bạn phụ trách **phân cụm khuôn mặt (không giám sát), trực quan h
    - Điểm cộng: tự cài kernel PCA.
 6. **Demo (điểm cộng)**:
    - `demo/webcam_demo.py`: Haar cascade, rồi tiền xử lý, rồi pipeline tốt nhất của Tuấn. Gán "Unknown" nếu khoảng cách vượt ngưỡng.
+     Demo trực tiếp cần nhận ra người trước camera, mà Olivetti không có ảnh nhóm mình: chụp mỗi thành viên khoảng 20 ảnh vào `data/raw/custom/<tên>/` (xem `data/README.md`), huấn luyện demo trên ảnh này (có thể gộp thêm Olivetti làm người lạ). Ảnh tự chụp không đưa lên git.
      Tiền xử lý mỗi khung hình phải **bật căn chỉnh**: gọi `preprocess.align_face(img, out_size)` (dò mặt, dò mắt, đưa 2 mắt về vị trí chuẩn) rồi `equalize_hist`. Báo cáo mục 3 và 6.2.3 đã ghi là demo webcam dùng căn chỉnh, vì ảnh webcam lệch vị trí và góc nhiều hơn Olivetti.
    - Quay video demo khoảng 1 phút.
    - Nếu còn thời gian: làm baseline đặc trưng học sâu (FaceNet) để so với LBP.
