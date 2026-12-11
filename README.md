@@ -49,6 +49,8 @@ src/
   pipelines.py   [TV2]  4 luồng đặc trưng + cross-validation
   clustering.py  [TV3]  K-Means, GMM, silhouette, Rand Index, purity
 experiments/lbp_experiments.py  khảo sát LBP + che khuất (TV1)
+experiments/alignment_experiment.py  căn chỉnh trên ảnh bị lệch (TV1)
+experiments/lbp_make_figures.py  sinh hình cho báo cáo phần LBP (TV1)
 notebooks/
   lbp.ipynb        dữ liệu, tiền xử lý, LBP, che khuất
   pca_lda.ipynb    Eigenfaces, Fisherfaces, nhận dạng có giám sát
