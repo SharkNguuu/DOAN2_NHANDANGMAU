@@ -1,18 +1,18 @@
-"""[TV1] Thí nghiệm cho phần LBP và tiền xử lý.
+"""Thí nghiệm cho phần LBP và tiền xử lý.
 
 1. Khảo sát LBP: biến thể (basic / uniform / ri / riu2) × kích thước lưới -> accuracy, F1, thời gian (5-fold CV, 1-NN chi2)
 2. Khảo sát bán kính LBP tròn (P, R)
 3. Độ bền với che khuất: train trên ảnh sạch, test trên ảnh có kính / khẩu trang / khối ngẫu nhiên
 
 Chạy (từ thư mục gốc repo):
-    python experiments/tv1_lbp_experiments.py --data orl
-    python experiments/tv1_lbp_experiments.py --data olivetti --align
-    python experiments/tv1_lbp_experiments.py --data synthetic --quick --interim-knn     # chạy thử nhanh
+    python experiments/lbp_experiments.py --data orl
+    python experiments/lbp_experiments.py --data olivetti --align
+    python experiments/lbp_experiments.py --data synthetic --quick --interim-knn     # chạy thử nhanh
 
 Bộ phân lớp: KNNClassifier tự cài của TV2 (src/classifiers.py).
 --interim-knn: dùng tạm KNeighborsClassifier của sklearn khi TV2 chưa xong – CHỈ để chạy thử,
                số liệu đưa vào báo cáo phải chạy lại không có cờ này.
-Kết quả: CSV + hình trong outputs/tv1/.
+Kết quả: CSV + hình trong outputs/lbp/.
 """
 from __future__ import annotations
 
@@ -211,7 +211,7 @@ def main():
     ap.add_argument("--quick", action="store_true", help="ít cấu hình hơn để chạy thử")
     ap.add_argument("--interim-knn", action="store_true", help="dùng tạm kNN của sklearn (chỉ để chạy thử)")
     ap.add_argument("--occ-features", default="lbp,pixel,pca,lda")
-    ap.add_argument("--out", default=str(ROOT / "outputs" / "tv1"))
+    ap.add_argument("--out", default=str(ROOT / "outputs" / "lbp"))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
