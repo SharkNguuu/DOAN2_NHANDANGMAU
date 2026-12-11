@@ -3,13 +3,13 @@
 Người viết: Trần Ngọc Thông (TV1) · Cập nhật: 10/12/2026
 
 Phần này gồm các mục 3, 5.1, nửa LBP của 6.2 và nửa che khuất của 6.4 trong báo cáo nhóm (xem [outline.md](outline.md)); Thiên (TV3) ghép vào bản cuối.
-Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/tv1_lbp_experiments.py`, `experiments/tv1_make_figures.py`.
+Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/lbp_experiments.py`, `experiments/lbp_make_figures.py`.
 
 > **Lưu ý trước khi nộp**
-> - Mọi số liệu ở mục 6 đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/tv1_lbp_experiments.py --data olivetti` và thay số.
+> - Mọi số liệu ở mục 6 đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và thay số.
 > - Tài liệu tham khảo được viết từ trí nhớ, cần đối chiếu tập/số/trang.
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
-> - Hình trong `figures/tv1/` sinh lại bằng `python experiments/tv1_make_figures.py`.
+> - Hình trong `figures/lbp/` sinh lại bằng `python experiments/lbp_make_figures.py`.
 
 ---
 
@@ -29,15 +29,15 @@ Nhóm dùng tập Olivetti (bản 64×64 của ORL/AT&T): 400 ảnh của 40 ng�
 
 Olivetti được chọn thay cho ORL gốc vì mã tự tải tập này (`data.load_olivetti()`, khoảng 1,4 MB), nên người chấm chạy lại được ngay mà không cần tải tay. Ảnh đã được cắt sát và căn giữa: mắt của mọi ảnh nằm quanh 26% chiều cao, và khuôn mặt gần như lấp đầy khung.
 
-![Ảnh mẫu: 1 ảnh của mỗi người trong 16 người đầu](figures/tv1/samples.png)
+![Ảnh mẫu: 1 ảnh của mỗi người trong 16 người đầu](figures/lbp/samples.png)
 
 *Hình 3.1. Một ảnh của mỗi người trong 16 người đầu tiên.*
 
-![10 ảnh của cùng một người](figures/tv1/one_person.png)
+![10 ảnh của cùng một người](figures/lbp/one_person.png)
 
 *Hình 3.2. 10 ảnh của cùng một người: thay đổi biểu cảm, hướng nhìn và góc nghiêng.*
 
-![Ảnh trung bình, độ lệch chuẩn và phân bố độ sáng](figures/tv1/eda.png)
+![Ảnh trung bình, độ lệch chuẩn và phân bố độ sáng](figures/lbp/eda.png)
 
 *Hình 3.3. Ảnh trung bình (mắt, mũi, miệng vẫn rõ nét cho thấy các ảnh đã được căn giữa), độ lệch chuẩn theo điểm ảnh (lớn nhất ở hai mép ảnh, nơi có nền và tóc, và ở lông mày, vùng mũi–miệng; nhỏ ở má và hốc mắt) và phân bố độ sáng trung bình mỗi ảnh (từ 0,38 đến 0,72, cho thấy điều kiện sáng khác nhau đáng kể).*
 
@@ -53,7 +53,7 @@ $$\mathrm{cdf}(k) = \sum_{j \le k} h(j), \qquad T(k) = \frac{\mathrm{cdf}(k) - \
 
 trong đó $\mathrm{cdf}_{\min}$ là giá trị cdf tại mức xám nhỏ nhất có xuất hiện. Hàm `equalize_hist` được tự cài bằng NumPy và cho kết quả lệch tối đa 1 mức xám so với `cv2.equalizeHist` (có test kiểm chứng).
 
-![Ảnh và histogram trước, sau cân bằng](figures/tv1/equalize_hist.png)
+![Ảnh và histogram trước, sau cân bằng](figures/lbp/equalize_hist.png)
 
 *Hình 3.4. Ảnh tối nhất trong tập trước và sau cân bằng histogram: histogram được trải gần đều trên [0, 1].*
 
@@ -81,11 +81,11 @@ Kết quả trên Olivetti:
 - Sau khi phóng to vùng tìm: dò được mắt ở 400/400 ảnh. 380 ảnh được căn chỉnh, 20 ảnh bị loại ở bước 4 và giữ nguyên.
 - Vị trí mắt chuẩn: $c^* = (0{,}49;\ 0{,}26)$, khoảng cách $d = 0{,}48$ bề rộng ảnh.
 
-![Điểm mắt dò được](figures/tv1/eye_detection.png)
+![Điểm mắt dò được](figures/lbp/eye_detection.png)
 
 *Hình 3.5. Cặp mắt do Haar cascade dò được (dấu + đỏ) trên 8 người.*
 
-![Ảnh trước và sau căn chỉnh](figures/tv1/alignment.png)
+![Ảnh trước và sau căn chỉnh](figures/lbp/alignment.png)
 
 *Hình 3.6. Hàng trên: ảnh gốc; hàng dưới: sau căn chỉnh. Ảnh bị loại ở bước 4 ghi "giữ nguyên".*
 
@@ -118,7 +118,7 @@ $$U = \sum_{p=0}^{P-1} \left| s(g_{p} - g_c) - s(g_{(p+1) \bmod P} - g_c) \right
 
 Mã uniform tương ứng với các cấu trúc cơ bản như cạnh, góc, điểm sáng/tối, và chiếm 86,9% số mã trên ảnh Olivetti sau cân bằng histogram (đo với cả (8, 1) và (8, 2)). Vì vậy u2 giảm số chiều 4 lần mà giữ gần đủ thông tin. Biến thể ri và riu2 bất biến với phép xoay ảnh 90° (có test kiểm chứng), nhưng mất thông tin về hướng của cạnh.
 
-![Ảnh mã LBP của các biến thể](figures/tv1/lbp_maps.png)
+![Ảnh mã LBP của các biến thể](figures/lbp/lbp_maps.png)
 
 *Hình 5.1. Ảnh sau tiền xử lý và ảnh mã của các biến thể. Ảnh mã ri, riu2 làm nổi cạnh nhưng không phân biệt hướng; (8, 3) cho cấu trúc ở thang lớn hơn.*
 
@@ -134,7 +134,7 @@ $$\theta_p = \frac{3\pi}{4} - \frac{2\pi p}{P}, \qquad (y_p, x_p) = \left(y_c - 
 
 Ảnh mã được chia thành lưới $g \times g$ ô gần đều nhau. Mỗi ô cho một histogram $B$ bin, chuẩn hoá L1 (tổng bằng 1); vector đặc trưng là các histogram nối lại, dài $g^2 \times B$. Ví dụ uniform với lưới 7×7 cho vector 49 × 59 = 2891 chiều. Chia lưới giữ được thông tin vị trí: histogram vùng mắt và vùng miệng được so riêng [3].
 
-![Lưới 7×7 và vector đặc trưng](figures/tv1/lbp_grid_histogram.png)
+![Lưới 7×7 và vector đặc trưng](figures/lbp/lbp_grid_histogram.png)
 
 *Hình 5.2. Ảnh mã uniform chia lưới 7×7 và vector đặc trưng 2891 chiều tạo từ 49 histogram nối lại.*
 
@@ -167,9 +167,9 @@ LBP uniform với lưới 5×5 đạt 98,5% accuracy, bằng LBP basic nhưng ch
 
 ### 6.2.1 Biến thể và kích thước lưới
 
-![Accuracy theo kích thước lưới cho 4 biến thể](figures/tv1/lbp_variant_grid.png)
+![Accuracy theo kích thước lưới cho 4 biến thể](figures/lbp/lbp_variant_grid.png)
 
-*Hình 6.1. Accuracy theo kích thước lưới ô cho 4 biến thể LBP (Olivetti, không căn chỉnh). Số liệu: `outputs/tv1_olivetti_noalign/lbp_variant_grid.csv`.*
+*Hình 6.1. Accuracy theo kích thước lưới ô cho 4 biến thể LBP (Olivetti, không căn chỉnh). Số liệu: `outputs/lbp/lbp_variant_grid.csv`.*
 
 Basic và uniform gần như trùng nhau ở mọi cỡ lưới, nên uniform là lựa chọn mặc định: nhỏ hơn 4 lần và dự đoán nhanh hơn khoảng 5 lần (0,12 s so với 0,62 s mỗi fold ở lưới 5×5). Cả hai giảm nhẹ khi lưới mịn hơn 7×7, vì mỗi ô trên ảnh 64×64 chỉ còn khoảng 6×6 điểm ảnh và histogram trở nên thưa. Ngược lại, ri và riu2 kém ở lưới thô (85,0% và 86,8% ở lưới 3×3) vì đã bỏ thông tin hướng của cạnh; lưới mịn bù lại một phần bằng thông tin vị trí, đưa riu2 lên 97,8% ở lưới 10×10 với chỉ 1 000 chiều.
 
@@ -216,7 +216,7 @@ Mô hình được huấn luyện trên ảnh sạch và kiểm thử trên ản
 
 Vị trí kính và khẩu trang được đặt theo vị trí mắt điển hình mà Haar cascade dò được trên tập dữ liệu (mục 3.3), không đặt cố định: ở lần chạy đầu, kính đặt ở 40% chiều cao đã rơi vào mũi thay vì mắt.
 
-![Ảnh minh hoạ các kiểu che khuất](figures/tv1/occlusion_examples.png)
+![Ảnh minh hoạ các kiểu che khuất](figures/lbp/occlusion_examples.png)
 
 *Hình 6.2. Hai người ở dạng sạch và với 3 kiểu che khuất.*
 
@@ -227,9 +227,9 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 | LBP basic 5×5, 1-NN chi2 | 98,5% | 98,3% | 98,0% | 97,3% |
 | Pixel thô, 1-NN Euclid | 92,0% | 82,3% | 48,0% | 90,3% |
 
-![Accuracy khi kiểm thử trên ảnh bị che](figures/tv1/occlusion.png)
+![Accuracy khi kiểm thử trên ảnh bị che](figures/lbp/occlusion.png)
 
-*Hình 6.3. Accuracy khi huấn luyện trên ảnh sạch, kiểm thử trên ảnh bị che. Số liệu: `outputs/tv1_olivetti_noalign/occlusion.csv`.*
+*Hình 6.3. Accuracy khi huấn luyện trên ảnh sạch, kiểm thử trên ảnh bị che. Số liệu: `outputs/lbp/occlusion.csv`.*
 
 LBP bền vì đặc trưng là histogram cục bộ theo từng ô: vùng bị che chỉ làm lệch histogram của vài ô, và độ lệch này gần như như nhau với mọi ảnh huấn luyện, nên không đổi thứ tự láng giềng gần nhất. Các ô không bị che vẫn quyết định kết quả. Pixel thô thì so toàn ảnh bằng khoảng cách Euclid: khẩu trang sáng phủ 30% ảnh tạo ra một sai khác lớn át hẳn khác biệt giữa các người, nên accuracy rơi xuống 48,0%. Kính đen nhỏ hơn nhưng che đúng vùng mắt giàu thông tin, kéo pixel thô xuống 82,3%.
 

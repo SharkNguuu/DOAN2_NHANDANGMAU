@@ -48,8 +48,12 @@ src/
   classifiers.py [TV2]  k-NN, Logistic Regression (softmax, gradient descent)
   pipelines.py   [TV2]  4 luồng đặc trưng + cross-validation
   clustering.py  [TV3]  K-Means, GMM, silhouette, Rand Index, purity
-experiments/tv1_lbp_experiments.py  khảo sát LBP + che khuất (TV1)
-notebooks/main.ipynb   notebook tổng tái tạo kết quả (TV3 ghép)
+experiments/lbp_experiments.py  khảo sát LBP + che khuất (TV1)
+notebooks/
+  lbp.ipynb        dữ liệu, tiền xử lý, LBP, che khuất
+  pca_lda.ipynb    Eigenfaces, Fisherfaces, nhận dạng có giám sát
+  kmeans_gmm.ipynb phân cụm khuôn mặt
+  main.ipynb       notebook nộp, ghép từ 3 notebook trên
 demo/webcam_demo.py    demo nhận dạng trực tiếp (TV3)
 report/                báo cáo + slide
 tests/                 test giao diện và đối chiếu sklearn
@@ -76,7 +80,7 @@ Mọi hàm ngẫu nhiên nhận `random_state` để tái lặp.
 | TV2 | Đồng Thanh Tuấn | PCA, LDA, Eigen/Fisherfaces, k-NN + LogReg, 4 luồng × 2 bộ phân lớp, CV, khảo sát số chiều | 3, 4 (3.5đ) |
 | TV3 | Lương Trọng Thiên | K-Means, GMM, độ đo phân cụm, t-SNE, demo webcam, ghép notebook/báo cáo | 5, 8 (~3đ) |
 
-Mỗi người làm trên nhánh riêng (`tv1-lbp`, `tv2-pca-lda`, `tv3-clustering`) rồi gộp vào `main`.
+Mỗi người làm trên nhánh riêng (`lbp`, `pca-lda`, `kmeans-gmm`) rồi gộp vào `main`.
 Hướng dẫn chi tiết từng người: [docs/giao_viec/](docs/giao_viec/).
 
 Mỗi file `src/` có các hàm/lớp đánh dấu `TODO(TVx)` và `raise NotImplementedError` — người phụ trách điền vào.

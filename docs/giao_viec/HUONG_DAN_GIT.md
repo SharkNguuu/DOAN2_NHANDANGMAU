@@ -48,16 +48,16 @@ Mỗi người một nhánh, **không commit thẳng vào `main`**:
 
 | Thành viên | Nhánh |
 |---|---|
-| Thông (TV1) | `tv1-lbp` |
-| Tuấn (TV2) | `tv2-pca-lda` |
-| Thiên (TV3) | `tv3-clustering` |
+| Thông (TV1) | `lbp` |
+| Tuấn (TV2) | `pca-lda` |
+| Thiên (TV3) | `kmeans-gmm` |
 
 ```powershell
-git switch -c tv2-pca-lda          # lần đầu: tạo nhánh (đổi tên theo bảng trên)
+git switch -c pca-lda          # lần đầu: tạo nhánh (đổi tên theo bảng trên)
 # ... sửa code ...
 git add -A
 git commit -m "PCA: cai dat fit/transform bang SVD"
-git push -u origin tv2-pca-lda     # lần đầu; các lần sau chỉ cần: git push
+git push -u origin pca-lda     # lần đầu; các lần sau chỉ cần: git push
 ```
 
 Khi một phần đã chạy được và test pass: vào trang repo → **Compare & pull request** → tạo pull request vào `main` → báo nhóm xem rồi **Merge**.
@@ -66,7 +66,7 @@ Lấy code mới nhất của người khác (ví dụ khi Thông đã gộp LBP
 ```powershell
 git switch main
 git pull
-git switch tv2-pca-lda
+git switch pca-lda
 git merge main
 ```
 
