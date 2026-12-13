@@ -22,8 +22,9 @@ Luồng mỗi khung hình (giống hệt lúc huấn luyện):
   -> equalize_hist -> đặc trưng (mặc định LBP uniform lưới 7×7) -> 1-NN
   -> khoảng cách tới láng giềng gần nhất > ngưỡng thì "Unknown".
 
-Ngưỡng hiệu chỉnh tự động bằng leave-one-out trên tập train: với mỗi ảnh train, khoảng cách tới ảnh
-gần nhất cùng người (genuine) và tới ảnh gần nhất của người khác (đóng vai người lạ). Chọn ngưỡng làm
+Ngưỡng hiệu chỉnh tự động trên tập train: với mỗi ảnh train, khoảng cách tới ảnh gần nhất cùng
+người (genuine) và tới ảnh gần nhất của người khác (đóng vai người lạ). LBP dùng leave-one-out;
+PCA/LDA học từ dữ liệu nên đo theo k fold (học trên k-1 fold, đo trên fold còn lại). Chọn ngưỡng làm
 nhỏ nhất tổng (tỉ lệ genuine bị từ chối + tỉ lệ người khác bị nhận), rồi nhân --threshold-scale.
 Có thể đặt tay bằng --threshold.
 
@@ -81,7 +82,13 @@ def distances(A: np.ndarray, B: np.ndarray, metric: str) -> np.ndarray:
 
 
 class NearestNeighbor:
-    """1-NN có trả khoảng cách, để gán "Unknown" theo ngưỡng."""
+    """1-NN có trả khoảng cách, để gán "Unknown" theo ngưỡng.
+
+    Với không gian học được (PCA/LDA, euclidean), khoảng cách được chia cho độ trải của tập train
+    (căn trung bình bình phương khoảng cách tới tâm). Thang tọa độ LDA phụ thuộc số ảnh train
+    (ma trận phân tán trong lớp là tổng, không phải trung bình), nên không chuẩn hoá thì ngưỡng
+    hiệu chỉnh trên mô hình học từ một phần dữ liệu không dùng được cho mô hình cuối.
+    """
 
     def __init__(self, metric: str = "chi2"):
         self.metric = metric
@@ -89,10 +96,17 @@ class NearestNeighbor:
     def fit(self, X, y):
         self.X_ = np.asarray(X, np.float64)
         self.y_ = np.asarray(y)
+        self.scale_ = 1.0
+        if self.metric == "euclidean":
+            spread = np.sqrt(np.mean(np.sum((self.X_ - self.X_.mean(0)) ** 2, axis=1)))
+            self.scale_ = float(spread) if spread > 0 else 1.0
         return self
 
+    def dist(self, X):
+        return distances(X, self.X_, self.metric) / self.scale_
+
     def kneighbor(self, X):
-        D = distances(X, self.X_, self.metric)
+        D = self.dist(X)
         idx = D.argmin(axis=1)
         return self.y_[idx], D[np.arange(len(D)), idx]
 
@@ -105,7 +119,7 @@ class NearestNeighbor:
         genuine  = khoảng cách tới ảnh gần nhất CÙNG người (bỏ chính nó),
         impostor = khoảng cách tới ảnh gần nhất của người KHÁC.
         """
-        D = distances(self.X_, self.X_, self.metric)
+        D = self.dist(self.X_)
         np.fill_diagonal(D, np.inf)
         same = self.y_[:, None] == self.y_[None, :]
         return np.where(same, D, np.inf).min(axis=1), np.where(same, np.inf, D).min(axis=1)
@@ -179,14 +193,59 @@ def load_training(args):
     return faces, labels
 
 
+def _pca_dim(feature, n_train, n_classes):
+    """Số chiều PCA, cố định cho mọi mô hình (các fold hiệu chỉnh và mô hình cuối).
+
+    PCA 50 và LBP+PCA 100 theo cấu hình của báo cáo. Với LDA: PCA trước LDA tối đa 100 chiều nhưng
+    không quá nửa số bậc tự do trong lớp (N - C) của fold nhỏ nhất. Nếu sát N - C, ma trận phân
+    tán trong lớp gần suy biến, LDA kéo giãn mạnh và khoảng cách giữa các mô hình không so được.
+    """
+    if feature == "lda":
+        return max(1, min(100, (n_train - n_classes) // 2))
+    return min({"pca": 50, "lbp+pca": 100}[feature], n_train - 1) if feature != "lbp" else None
+
+
+def _make(feature, metric, pca_dim):
+    nn = NearestNeighbor(metric)
+    return make_pipeline(feature, nn, pca_dim=pca_dim), nn
+
+
+def crossfit_distances(faces, labels, feature, metric, pca_dim, n_splits=5):
+    """Khoảng cách (genuine, impostor) đo trên ảnh NẰM NGOÀI phần dữ liệu học phép chiếu.
+
+    PCA/LDA học từ chính tập train nên trong không gian đó các ảnh train cùng người bị kéo sát
+    nhau hơn hẳn ảnh mới (với LDA rất rõ). Leave-one-out trên không gian đã học vì thế cho ngưỡng
+    quá nhỏ. Ở đây chia k fold: học pipeline trên k-1 fold, chiếu fold còn lại, đo khoảng cách
+    tới ảnh gần nhất cùng người / khác người trong phần đã học.
+    """
+    genuine, impostor = np.full(len(faces), np.inf), np.full(len(faces), np.inf)
+    for tr, te in data.stratified_kfold(labels, n_splits, random_state=0):
+        pipe, nn = _make(feature, metric, pca_dim)
+        pipe.fit(faces[tr], labels[tr])
+        D = nn.dist(pipe.transform(faces[te]))
+        same = labels[te][:, None] == nn.y_[None, :]
+        genuine[te] = np.where(same, D, np.inf).min(axis=1)
+        impostor[te] = np.where(same, np.inf, D).min(axis=1)
+    return genuine, impostor
+
+
 def build_model(faces, labels, args):
     metric = "chi2" if args.feature == "lbp" else "euclidean"
-    nn = NearestNeighbor(metric)
+    min_count = min(np.unique(labels, return_counts=True)[1])
+    n_splits = max(2, min(5, min_count))
+    n_fold_train = len(faces) - int(np.ceil(len(faces) / n_splits))   # cỡ train nhỏ nhất của một fold
+    pca_dim = _pca_dim(args.feature, n_fold_train, len(np.unique(labels)))
     try:
-        pipe = make_pipeline(args.feature, nn).fit(faces, labels)
+        pipe, nn = _make(args.feature, metric, pca_dim)
+        pipe.fit(faces, labels)
     except NotImplementedError as e:
         sys.exit(f"Đặc trưng '{args.feature}' chưa dùng được ({e}). Dùng --feature lbp.")
-    best, genuine, impostor = calibrate_threshold(*nn.loo_distances())
+    if args.feature == "lbp":
+        # LBP không học gì từ dữ liệu: leave-one-out trên tập train là đủ và dùng hết dữ liệu.
+        dist_pair = nn.loo_distances()
+    else:
+        dist_pair = crossfit_distances(faces, labels, args.feature, metric, pca_dim, n_splits)
+    best, genuine, impostor = calibrate_threshold(*dist_pair)
     threshold = args.threshold or best * args.threshold_scale
     if args.verbose:
         print(f"Train: {len(faces)} ảnh, {len(set(labels))} nhãn, đặc trưng {args.feature} ({metric}). "
