@@ -15,7 +15,7 @@ TV1: Trần Ngọc Thông · TV2: Đồng Thanh Tuấn · TV3: Lương Trọng T
 | 6.1 | Thí nghiệm – Nhận dạng: bảng 4 luồng × 2 bộ phân lớp (5-fold CV), confusion matrix, đối chiếu sklearn | Tuấn (TV2) | 2 |
 | 6.2 | Thí nghiệm – Khảo sát LBP (lưới, biến thể), số chiều PCA/LDA | Thông, Tuấn | 1.5 |
 | 6.3 | Thí nghiệm – Phân cụm, khảo sát số chiều, t-SNE | Thiên (TV3) | 1.5 |
-| 6.4 | Nâng cao: che khuất, webcam, deep features | Thông, Thiên | 1 |
+| 6.4 | Nâng cao: che khuất, webcam, deep features | Thông (TV1) | 1 |
 | 7 | Thảo luận | Cả nhóm | 1 |
 | 8 | Kết luận | Cả nhóm | 0.5 |
-| – | Tài liệu tham khảo; Phân công & tỷ lệ đóng góp; Khai báo sử dụng AI | Thiên (TV3) ghép | 0.5 |
+| – | Tài liệu tham khảo; Phân công & tỷ lệ đóng góp; Khai báo sử dụng AI | Thông (TV1) ghép | 0.5 |
