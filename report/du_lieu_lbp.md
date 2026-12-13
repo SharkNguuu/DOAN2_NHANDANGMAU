@@ -343,6 +343,17 @@ Khác với thí nghiệm ở mục 6.1–6.2, trước camera có thể là m�
 
 Nếu bỏ ngưỡng và luôn chọn người gần nhất, accuracy trên người đã đăng ký là 97,5%. Bảng cho thấy cái giá của việc phải từ chối người lạ: với 5 ảnh mỗi người, khoảng cách giữa hai ảnh của cùng một người và giữa hai người khác nhau chồng lấn đáng kể, nên mọi ngưỡng đều đánh đổi giữa hai loại lỗi. Ngưỡng tự hiệu chỉnh cân bằng tương đối tốt (5,4% người lạ lọt qua, 13,5% người quen bị từ chối). Trong demo, hệ số 1,0–1,1 phù hợp; chụp nhiều ảnh hơn cho mỗi người, ở nhiều góc và điều kiện sáng, sẽ thu hẹp vùng chồng lấn. Lệnh tái tạo: `python demo/webcam_demo.py --evaluate --data olivetti --threshold-scale 1.0`.
 
+Cùng kịch bản, so sánh bốn đặc trưng ở ngưỡng tự hiệu chỉnh (`--feature lbp|pca|lda|lbp+pca`):
+
+| Đặc trưng | Chọn đúng người gần nhất (bỏ ngưỡng) | Nhận đúng người đã đăng ký | Người đã đăng ký bị báo Unknown | Người lạ bị nhận nhầm |
+| --- | --- | --- | --- | --- |
+| LBP uniform 7×7, chi2 | **97,5%** | **86,0%** | **13,5%** | **5,4%** |
+| PCA 50, Euclid | 87,4% | 71,1% | 25,2% | 17,5% |
+| LDA (PCA 54 chiều trước), Euclid | 93,7% | 78,5% | 19,9% | 16,4% |
+| LBP + PCA 100, Euclid | 95,0% | 84,8% | 14,5% | 32,5% |
+
+LBP vừa chọn đúng người nhiều nhất vừa tách người lạ tốt nhất, nên được dùng mặc định trong demo. Với PCA và LDA, ngưỡng không thể hiệu chỉnh bằng leave-one-out như LBP: phép chiếu học từ chính tập huấn luyện nên các ảnh huấn luyện cùng người nằm sát nhau hơn hẳn một ảnh mới, nhất là với LDA. Ngưỡng tính theo cách đó quá nhỏ, khiến 88% người đã đăng ký bị báo Unknown. Demo vì vậy hiệu chỉnh theo k fold: học phép chiếu trên k−1 fold, đo khoảng cách của fold còn lại. Hai chi tiết là cần thiết để ngưỡng chuyển được sang mô hình học trên toàn bộ dữ liệu. Thứ nhất, khoảng cách được chia cho độ trải của tập huấn luyện, vì thang tọa độ LDA phụ thuộc số ảnh (ma trận phân tán trong lớp là một tổng). Thứ hai, số chiều PCA trước LDA được giữ cố định ở mức không quá nửa $N - C$ của fold nhỏ nhất: nếu sát $N - C$ thì ma trận phân tán trong lớp gần suy biến và LDA kéo giãn mạnh, cùng hiện tượng làm Fisherfaces với PCA N − C chiều chỉ đạt 52% trong khảo sát PCA trước LDA ở mục 6.2.
+
 ---
 
 ## Tài liệu tham khảo (phần TV1)
