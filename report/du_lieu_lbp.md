@@ -6,8 +6,8 @@ Phần này gồm nháp phần LBP của mục 2, các mục 3, 5.1, nửa LBP c
 Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/lbp_experiments.py`, `experiments/alignment_experiment.py`, `experiments/lbp_make_figures.py`.
 
 > **Lưu ý trước khi nộp**
-> - Mọi số liệu ở mục 6 (cả phần LFW) đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py`, rồi thay số. LFW: thêm `--data lfw --quick` (khoảng 30 phút mỗi lượt).
-> - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo webcam khi hoàn thành (demo phải gọi `preprocess.align_face`).
+> - Mọi số liệu LBP (Olivetti, Olivetti căn chỉnh, LFW, LFW căn chỉnh, thí nghiệm nhiễu căn chỉnh) đã chạy lại bằng `KNNClassifier` tự cài của TV2 (13/12). Accuracy và F1 trùng hoàn toàn với lượt chạy bằng 1-NN tạm trước đó; chỉ cột thời gian thay đổi. Bảng che khuất có thêm dòng PCA và LDA.
+> - Demo webcam (`demo/webcam_demo.py`) đã gọi `preprocess.align_face` cho mọi khung hình, khớp với câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3.
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
 > - Hình trong `figures/lbp/` sinh lại bằng `python experiments/lbp_make_figures.py`.
 
@@ -15,9 +15,11 @@ Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments
 
 ## 2. Khảo sát ngắn (nháp phần LBP)
 
-> Nháp phần đặc trưng cục bộ của mục 2. Tuấn bổ sung đoạn Eigenfaces/Fisherfaces, cả nhóm bổ sung đặc trưng học sâu (FaceNet/ArcFace) khi ghép.
+> Nháp phần đặc trưng cục bộ của mục 2. Cả nhóm bổ sung đặc trưng học sâu (FaceNet/ArcFace) khi ghép.
 
 Các phương pháp nhận dạng khuôn mặt cổ điển chia thành hai hướng. Hướng **toàn cục** coi cả ảnh là một vector và chiếu xuống không gian ít chiều: Eigenfaces dùng PCA [9], Fisherfaces dùng LDA để tối đa độ tách giữa các lớp [10]. Vì mỗi toạ độ sau khi chiếu phụ thuộc vào mọi điểm ảnh, các phương pháp này nhạy với thay đổi ánh sáng, lệch vị trí và che khuất cục bộ. Hướng **cục bộ** mô tả khuôn mặt bằng thống kê của các mẫu nhỏ quanh từng điểm ảnh, và LBP là đại diện tiêu biểu.
+
+Với Eigenfaces, PCA trừ ảnh trung bình rồi giữ các hướng có phương sai lớn nhất; mỗi khuôn mặt được biểu diễn bằng các hệ số chiếu lên những eigenface này [9]. Cách học không cần nhãn danh tính, nhưng các biến thiên chiếu sáng hoặc căn chỉnh có thể chiếm phương sai lớn dù không giúp phân biệt người. Fisherfaces dùng nhãn để chọn hướng làm tăng độ phân tán giữa các danh tính so với độ phân tán trong cùng danh tính [10]. Vì ma trận phân tán trong lớp thường suy biến khi số pixel lớn hơn số ảnh, quy trình Fisherfaces giảm chiều bằng PCA trước LDA; số chiều phân biệt tối đa là số lớp trừ một. Hai phương pháp vẫn là phép chiếu toàn cục nên một thay đổi cục bộ như che mắt hoặc miệng có thể tác động đến nhiều hệ số.
 
 LBP ra đời cho bài toán phân loại kết cấu. Ojala và cộng sự [1] đề xuất toán tử trên cửa sổ 3×3: so sánh 8 lân cận với điểm trung tâm để được một mã 8 bit, rồi mô tả vùng ảnh bằng histogram các mã và so khớp các phân phối này. Nghiên cứu sau [2] tổng quát hoá thành LBP tròn $(P, R)$ với $P$ điểm lấy mẫu trên đường tròn bán kính $R$ có nội suy, cho phép mô tả kết cấu ở nhiều thang. Bài báo này cũng đưa ra hai ý quan trọng: **mẫu đồng nhất** (uniform, tối đa 2 lần chuyển bit) chiếm phần lớn mã trên ảnh tự nhiên nên có thể gộp các mã còn lại vào một bin mà ít mất thông tin; và phép lấy **min theo xoay vòng bit** tạo đặc trưng bất biến với phép xoay. Vì chỉ dùng dấu của hiệu mức xám, mọi biến thể LBP bất biến với biến đổi độ sáng đơn điệu.
 
@@ -260,6 +262,8 @@ Các thí nghiệm của mục 6.2 và 6.4 được chạy lại trên LFW (62 n
 | LBP riu2, lưới 10×10 | 97,8% | 48,0% | 47,7% |
 | LBP tròn uniform (8, 2), lưới 10×10 | – | **65,4%** | **65,6%** |
 | Pixel thô, Euclid | 92,0% | 34,6% | 33,3% |
+| PCA 50 chiều (Eigenfaces), Euclid | 91,8% | 30,1% | 30,0% |
+| LDA (PCA 100 chiều trước), Euclid | 96,8% | 46,8% | 50,4% |
 
 ![Accuracy theo lưới ô trên LFW](figures/lbp/lfw_variant_grid.png)
 
@@ -267,7 +271,7 @@ Các thí nghiệm của mục 6.2 và 6.4 được chạy lại trên LFW (62 n
 
 Bốn nhận xét:
 
-1. **Bài toán khó hơn nhiều, nhưng LBP giữ khoảng cách lớn với pixel thô.** Trên Olivetti LBP hơn pixel 6,5 điểm; trên LFW hơn 30 điểm (64,4% so với 34,6%). Histogram cục bộ ít nhạy với ánh sáng và lệch vị trí nhỏ hơn hẳn so sánh từng điểm ảnh.
+1. **Bài toán khó hơn nhiều, nhưng LBP giữ khoảng cách lớn với các đặc trưng toàn cục.** Trên Olivetti LBP hơn pixel 6,5 điểm; trên LFW hơn 30 điểm (64,4% so với 34,6%). Histogram cục bộ ít nhạy với ánh sáng và lệch vị trí nhỏ hơn hẳn so sánh từng điểm ảnh. PCA 50 chiều còn kém pixel thô (30,1%), vì các thành phần phương sai lớn nhất trên ảnh ngoài đời chủ yếu mã hóa ánh sáng và tư thế chứ không phải danh tính. LDA tốt nhất trong nhóm toàn cục (46,8%, lên 50,4% khi căn chỉnh) nhưng vẫn kém LBP khoảng 15 điểm, trong khi trên Olivetti hai phương pháp chỉ cách nhau 1,7 điểm.
 2. **Uniform vẫn tương đương basic** với số chiều nhỏ hơn 4 lần; **ri và riu2 kém hẳn** (dưới 50%). Bỏ thông tin hướng cạnh gây hại nhiều hơn trên ảnh thật, nơi các khuôn mặt khác nhau ở chi tiết nhỏ.
 3. **Lưới mịn hơn có lợi** (10×10 tốt nhất, khác với 5×5 ở Olivetti) và **bán kính lớn vẫn giúp**: (8, 2) tăng 1 điểm so với (8, 1).
 4. **Căn chỉnh vẫn không giúp**, vì bản funneled của LFW đã được căn chỉnh sẵn bằng phương pháp *congealing* [12]. Haar cascade dò được mắt ở 1 976/2 063 ảnh nhưng 541 ảnh bị loại ở bước kiểm tra (nhiều hơn hẳn Olivetti do mặt nghiêng, kính râm, tóc che), và với ảnh đã thẳng sẵn thì phép biến đổi chỉ thêm nhiễu. Riêng LBP tròn (8, 2) gần như không đổi (65,4% → 65,6%), cho thấy bán kính lớn bù được sai lệch nhỏ do căn chỉnh. Kết quả này khớp với mục 6.2.3: căn chỉnh chỉ có ích khi ảnh đầu vào chưa được căn, như ảnh webcam.
@@ -278,18 +282,20 @@ Bốn nhận xét:
 | --- | --- | --- | --- | --- |
 | LBP uniform 10×10, chi2 | 64,4% | 61,6% | 61,1% | 56,2% |
 | Pixel thô, Euclid | 34,6% | 23,1% | 12,0% | 31,3% |
+| PCA 50 chiều, Euclid | 30,1% | 20,3% | 8,3% | 25,8% |
+| LDA (PCA 100 chiều trước), Euclid | 46,8% | 26,4% | 24,7% | 33,2% |
 
 ![Che khuất trên LFW](figures/lbp/lfw_occlusion.png)
 
 *Hình 6.5. LFW: accuracy khi kiểm thử trên ảnh bị che. Số liệu: `outputs/lbp_lfw/occlusion.csv`.*
 
-LBP mất 3–8 điểm, pixel thô mất tới 2/3 accuracy khi đeo khẩu trang (34,6% → 12,0%). Kết luận về độ bền với che khuất ở mục 6.4 giữ nguyên trên ảnh thật.
+LBP mất 3–8 điểm, pixel thô mất tới 2/3 accuracy khi đeo khẩu trang (34,6% → 12,0%), PCA chỉ còn 8,3% và LDA mất gần một nửa (46,8% → 24,7–26,4% với kính và khẩu trang). Kết luận về độ bền với che khuất ở mục 6.4 giữ nguyên trên ảnh thật.
 
 ---
 
 ## 6.4 Độ bền với che khuất (nâng cao)
 
-LBP gần như không bị ảnh hưởng khi khuôn mặt bị che: accuracy chỉ giảm tối đa 1,3 điểm, trong khi pixel thô mất tới 44 điểm khi đeo khẩu trang.
+LBP gần như không bị ảnh hưởng khi khuôn mặt bị che: accuracy chỉ giảm tối đa 1,3 điểm. Các đặc trưng toàn cục thì sụp mạnh khi đeo khẩu trang: pixel thô mất 44 điểm, PCA mất 52 điểm và LDA mất 58 điểm.
 
 ### 6.4.1 Thiết kế thí nghiệm
 
@@ -313,6 +319,8 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 | --- | --- | --- | --- | --- |
 | LBP basic 5×5, 1-NN chi2 | 98,5% | 98,3% | 98,0% | 97,3% |
 | Pixel thô, 1-NN Euclid | 92,0% | 82,3% | 48,0% | 90,3% |
+| PCA 50 chiều (Eigenfaces), 1-NN Euclid | 91,8% | 81,0% | 39,5% | 89,0% |
+| LDA (PCA 100 chiều trước), 1-NN Euclid | 96,8% | 74,3% | 38,5% | 89,3% |
 
 ![Accuracy khi kiểm thử trên ảnh bị che](figures/lbp/occlusion.png)
 
@@ -320,7 +328,7 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 
 LBP bền vì đặc trưng là histogram cục bộ theo từng ô: vùng bị che chỉ làm lệch histogram của vài ô, và độ lệch này gần như như nhau với mọi ảnh huấn luyện, nên không đổi thứ tự láng giềng gần nhất. Các ô không bị che vẫn quyết định kết quả. Pixel thô thì so toàn ảnh bằng khoảng cách Euclid: khẩu trang sáng phủ 30% ảnh tạo ra một sai khác lớn át hẳn khác biệt giữa các người, nên accuracy rơi xuống 48,0%. Kính đen nhỏ hơn nhưng che đúng vùng mắt giàu thông tin, kéo pixel thô xuống 82,3%.
 
-Khi có PCA và LDA của TV2, thí nghiệm sẽ chạy thêm hai đặc trưng này (`--occ-features lbp,pixel,pca,lda`). Dự kiến chúng kém bền như pixel thô vì Eigenfaces [9] và Fisherfaces [10] đều là phép chiếu tuyến tính toàn cục của ảnh: một vùng bị che làm thay đổi mọi toạ độ sau khi chiếu. Điều này cần số liệu xác nhận.
+PCA và LDA (cài đặt ở mục 5.2, cùng cấu hình với mục 6.1) còn kém bền hơn pixel thô khi đeo khẩu trang: 39,5% và 38,5%. Eigenfaces [9] và Fisherfaces [10] đều là phép chiếu tuyến tính toàn cục: mỗi toạ độ là tổ hợp của mọi điểm ảnh, nên một vùng bị che lớn làm lệch mọi toạ độ cùng lúc, thay vì chỉ vài ô như LBP. LDA sụp mạnh nhất dù tốt nhất trên ảnh sạch (96,8%). Các hướng Fisher được chọn để tách người trên ảnh sạch, nên dựa nhiều vào những chi tiết nhỏ ở vùng mắt và miệng; khi đúng các vùng này bị che, các hướng đó mất tác dụng (kính đen kéo LDA xuống 74,3%, thấp hơn cả pixel thô). Ngược lại, với khối nhiễu ở vị trí ngẫu nhiên, cả ba đặc trưng toàn cục chỉ giảm 1,7–7,5 điểm, vì khối thường rơi vào vùng ít thông tin hơn.
 
 ### 6.4.3 Demo nhận dạng trực tiếp qua webcam
 
@@ -340,6 +348,17 @@ Khác với thí nghiệm ở mục 6.1–6.2, trước camera có thể là m�
 | 1,2 | 96,8% | 0,9% | 78,0% |
 
 Nếu bỏ ngưỡng và luôn chọn người gần nhất, accuracy trên người đã đăng ký là 97,5%. Bảng cho thấy cái giá của việc phải từ chối người lạ: với 5 ảnh mỗi người, khoảng cách giữa hai ảnh của cùng một người và giữa hai người khác nhau chồng lấn đáng kể, nên mọi ngưỡng đều đánh đổi giữa hai loại lỗi. Ngưỡng tự hiệu chỉnh cân bằng tương đối tốt (5,4% người lạ lọt qua, 13,5% người quen bị từ chối). Trong demo, hệ số 1,0–1,1 phù hợp; chụp nhiều ảnh hơn cho mỗi người, ở nhiều góc và điều kiện sáng, sẽ thu hẹp vùng chồng lấn. Lệnh tái tạo: `python demo/webcam_demo.py --evaluate --data olivetti --threshold-scale 1.0`.
+
+Cùng kịch bản, so sánh bốn đặc trưng ở ngưỡng tự hiệu chỉnh (`--feature lbp|pca|lda|lbp+pca`):
+
+| Đặc trưng | Chọn đúng người gần nhất (bỏ ngưỡng) | Nhận đúng người đã đăng ký | Người đã đăng ký bị báo Unknown | Người lạ bị nhận nhầm |
+| --- | --- | --- | --- | --- |
+| LBP uniform 7×7, chi2 | **97,5%** | **86,0%** | **13,5%** | **5,4%** |
+| PCA 50, Euclid | 87,4% | 71,1% | 25,2% | 17,5% |
+| LDA (PCA 54 chiều trước), Euclid | 93,7% | 78,5% | 19,9% | 16,4% |
+| LBP + PCA 100, Euclid | 95,0% | 84,8% | 14,5% | 32,5% |
+
+LBP vừa chọn đúng người nhiều nhất vừa tách người lạ tốt nhất, nên được dùng mặc định trong demo. Với PCA và LDA, ngưỡng không thể hiệu chỉnh bằng leave-one-out như LBP: phép chiếu học từ chính tập huấn luyện nên các ảnh huấn luyện cùng người nằm sát nhau hơn hẳn một ảnh mới, nhất là với LDA. Ngưỡng tính theo cách đó quá nhỏ, khiến 88% người đã đăng ký bị báo Unknown. Demo vì vậy hiệu chỉnh theo k fold: học phép chiếu trên k−1 fold, đo khoảng cách của fold còn lại. Hai chi tiết là cần thiết để ngưỡng chuyển được sang mô hình học trên toàn bộ dữ liệu. Thứ nhất, khoảng cách được chia cho độ trải của tập huấn luyện, vì thang tọa độ LDA phụ thuộc số ảnh (ma trận phân tán trong lớp là một tổng). Thứ hai, số chiều PCA trước LDA được giữ cố định ở mức không quá nửa $N - C$ của fold nhỏ nhất: nếu sát $N - C$ thì ma trận phân tán trong lớp gần suy biến và LDA kéo giãn mạnh, cùng hiện tượng làm Fisherfaces với PCA N − C chiều chỉ đạt 52% trong khảo sát PCA trước LDA ở mục 6.2.
 
 ---
 

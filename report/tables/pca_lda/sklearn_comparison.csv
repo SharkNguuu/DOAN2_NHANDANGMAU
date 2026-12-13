@@ -1,0 +1,6 @@
+comparison,mean_cosine,min_cosine,accuracy_custom,accuracy_sklearn,prediction_agreement,tie_count,mismatches_in_ties,mismatches_outside_ties
+PCA subspace,0.9999999989068946,0.9999999925584019,,,,,,
+LDA subspace,0.9999997980081077,0.9999981901260667,,,,,,
+k-NN k=1,,,0.75,0.75,1.0,0,0,0
+k-NN k=3,,,0.7375,0.6625,0.825,18,14,0
+Softmax / LogisticRegression,,,0.8375,0.8375,0.9375,,,
