@@ -1,4 +1,4 @@
-# TV2 — PCA/LDA và nhận dạng có giám sát
+# PCA/LDA và nhận dạng có giám sát
 
 ## Thiết lập thí nghiệm
 
@@ -188,7 +188,7 @@ PCA và LDA so không gian con bằng cosine giữa các cơ sở trực chuẩn
 
 Bảng đối chiếu được sinh trực tiếp từ script: [sklearn comparison](tables/pca_lda/sklearn_comparison.md) ([CSV](tables/pca_lda/sklearn_comparison.csv)).
 
-Phép đối chiếu bộ phân lớp dùng cùng split phân tầng seed 0 và PCA 10 chiều. Với k=3, có 18/80 trường hợp hòa phiếu; cả 14 dự đoán khác nhau giữa hai cài đặt đều nằm trong nhóm hòa, không có khác biệt ngoài hòa phiếu. Cài đặt TV2 phá hòa bằng tổng khoảng cách nhỏ nhất; sklearn chọn theo thứ tự lớp nhỏ nhất. Với k=1, dự đoán trùng 100%. Softmax dùng `lr=0.5`, 1000 vòng lặp trong phép đối chiếu; sklearn LogisticRegression dùng đặc trưng được z-score trên train và `C=1/(N_train·l2)`. Hai mô hình đạt cùng accuracy trên holdout.
+Phép đối chiếu bộ phân lớp dùng cùng split phân tầng seed 0 và PCA 10 chiều. Với k=3, có 18/80 trường hợp hòa phiếu; cả 14 dự đoán khác nhau giữa hai cài đặt đều nằm trong nhóm hòa, không có khác biệt ngoài hòa phiếu. Bản cài đặt này phá hòa bằng tổng khoảng cách nhỏ nhất; sklearn chọn theo thứ tự lớp nhỏ nhất. Với k=1, dự đoán trùng 100%. Softmax dùng `lr=0.5`, 1000 vòng lặp trong phép đối chiếu; sklearn LogisticRegression dùng đặc trưng được z-score trên train và `C=1/(N_train·l2)`. Hai mô hình đạt cùng accuracy trên holdout.
 
 Ảnh kết quả bạn gửi có thêm holdout PCA→LDA→1-NN: PCA trước LDA 60/100/150/200/280 chiều lần lượt đạt 0.9625/0.9875/0.9875/0.9625/0.7375; sklearn LDA + 1-NN trên holdout đó đạt 0.725 so với 0.7375 ở chiều 280. Đây là kết quả holdout được cung cấp riêng, không gộp vào bảng 5-fold bên trên. Sweep 5-fold trên Olivetti cho các giá trị tương ứng là 0.9650/0.9675/0.9625/0.9575/0.5200.
 
@@ -232,9 +232,9 @@ Dữ liệu và bảng được sinh lại bằng `python experiments/pca_lda_re
 
 *Hỗ trợ AI cho mục này: thiết kế sweep tái sử dụng reducer fit trong từng fold, xuất embedding cho TV3 và viết mã vẽ error bar.*
 
-## Phần công việc của TV2
+## Phần công việc
 
-TV2 tự cài PCA/Eigenfaces, LDA/Fisherfaces, khoảng cách Euclidean/cosine/chi-square, k-NN và Softmax; tích hợp bốn luồng đặc trưng với hai bộ phân lớp qua 5-fold CV; kiểm tra rò rỉ; khảo sát số chiều và siêu tham số; đối chiếu sklearn; sinh hình, bảng và embedding cho TV3.
+Phần này thực hiện PCA/Eigenfaces, LDA/Fisherfaces, khoảng cách Euclidean/cosine/chi-square, k-NN và Softmax; tích hợp bốn luồng đặc trưng với hai bộ phân lớp qua 5-fold CV; kiểm tra rò rỉ; khảo sát số chiều và siêu tham số; đối chiếu sklearn; sinh hình, bảng và embedding phân cụm.
 
 ## Khai báo sử dụng AI
 

@@ -1,4 +1,4 @@
-"""Thí nghiệm có giám sát TV2, có thể tái lập và dùng trong notebook."""
+"""Thí nghiệm PCA/LDA có giám sát, có thể tái lập và dùng trong notebook."""
 from __future__ import annotations
 
 import numpy as np
@@ -58,8 +58,10 @@ def run_dimension_sweep(X, y, pca_dims=(5, 10, 20, 30, 50, 75, 100, 150, 200),
 
     Trả về ``(records, embeddings)``. ``records`` là danh sách dict theo số
     chiều và mô hình. Mỗi hàng trong ``embeddings`` là tọa độ out-of-fold:
-    PCA/LDA được fit trên bốn fold train rồi chỉ transform fold test tương ứng.
-    Nhãn của từng mẫu test không tham gia học phép chiếu LDA dùng cho chính mẫu đó.
+    PCA/LDA được fit riêng trong từng fold rồi transform fold test tương ứng.
+    Vì mỗi fold có hệ trục PCA/LDA riêng, không ghép các tọa độ OOF để phân cụm.
+    Chỉ dùng ``make_clustering_test_embeddings`` cho phân cụm; script báo cáo
+    lưu embedding có chung hệ trục vào ``outputs/clustering_embeddings_test.npz``.
     """
     Xf = flatten(np.asarray(X)) if np.asarray(X).ndim > 2 else np.asarray(X, dtype=float)
     y = np.asarray(y)
