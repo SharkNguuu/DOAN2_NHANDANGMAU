@@ -7,7 +7,7 @@ Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments
 
 > **Lưu ý trước khi nộp**
 > - `KNNClassifier` tự cài của TV2 đã có trên nhánh `pca-lda`. Các số liệu LBP hiện có từng được chạy bằng 1-NN tạm của scikit-learn; trước khi nộp, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py` không kèm `--interim-knn`/`--quick`, rồi thay các bảng và hình. LFW: thêm `--data lfw --quick` (khoảng 30 phút mỗi lượt).
-> - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo của Thiên khi hoàn thành (demo phải gọi `preprocess.align_face`).
+> - Demo webcam (`demo/webcam_demo.py`) đã gọi `preprocess.align_face` cho mọi khung hình, khớp với câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3.
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
 > - Hình trong `figures/lbp/` sinh lại bằng `python experiments/lbp_make_figures.py`.
 
@@ -323,6 +323,25 @@ Vị trí kính và khẩu trang được đặt theo vị trí mắt điển h�
 LBP bền vì đặc trưng là histogram cục bộ theo từng ô: vùng bị che chỉ làm lệch histogram của vài ô, và độ lệch này gần như như nhau với mọi ảnh huấn luyện, nên không đổi thứ tự láng giềng gần nhất. Các ô không bị che vẫn quyết định kết quả. Pixel thô thì so toàn ảnh bằng khoảng cách Euclid: khẩu trang sáng phủ 30% ảnh tạo ra một sai khác lớn át hẳn khác biệt giữa các người, nên accuracy rơi xuống 48,0%. Kính đen nhỏ hơn nhưng che đúng vùng mắt giàu thông tin, kéo pixel thô xuống 82,3%.
 
 Khi có PCA và LDA của TV2, thí nghiệm sẽ chạy thêm hai đặc trưng này (`--occ-features lbp,pixel,pca,lda`). Dự kiến chúng kém bền như pixel thô vì Eigenfaces [9] và Fisherfaces [10] đều là phép chiếu tuyến tính toàn cục của ảnh: một vùng bị che làm thay đổi mọi toạ độ sau khi chiếu. Điều này cần số liệu xác nhận.
+
+### 6.4.3 Demo nhận dạng trực tiếp qua webcam
+
+> Nháp: thay số trong bảng bằng số chạy trên ảnh của nhóm khi đã chụp đủ, thêm ảnh chụp màn hình demo.
+
+Demo (`demo/webcam_demo.py`) nhận dạng các thành viên trước camera theo đúng luồng ở mục 3: Haar cascade tìm mọi khuôn mặt trong khung hình, cắt vùng mặt có lề, căn chỉnh theo hai mắt (`align_face`), cân bằng histogram, trích LBP uniform lưới 7×7 trên ảnh 64×64 rồi phân lớp 1-NN với khoảng cách chi bình phương. Căn chỉnh luôn được bật vì khuôn mặt trong khung webcam lệch vị trí và góc nhiều hơn hẳn ảnh Olivetti. Để kết quả không nhấp nháy giữa các khung hình, nhãn của khuôn mặt chính được bỏ phiếu trên 5 khung gần nhất.
+
+Khác với thí nghiệm ở mục 6.1–6.2, trước camera có thể là một người **chưa đăng ký**, nên demo phải biết từ chối. Khuôn mặt được gán *Unknown* khi khoảng cách tới láng giềng gần nhất vượt ngưỡng $t$. Ngưỡng được hiệu chỉnh chỉ trên tập huấn luyện bằng leave-one-out: với mỗi ảnh huấn luyện, lấy khoảng cách tới ảnh gần nhất cùng người (genuine) và tới ảnh gần nhất của người khác (đóng vai người lạ), rồi chọn $t$ làm nhỏ nhất tổng tỉ lệ genuine bị từ chối và tỉ lệ người khác bị chấp nhận. Có thể nhân $t$ với một hệ số để nghiêng về phía ít báo nhầm hoặc ít từ chối nhầm.
+
+Đánh giá trên Olivetti theo kịch bản của demo: mỗi lần chọn ngẫu nhiên 30 người làm người đã đăng ký (5 ảnh huấn luyện mỗi người, 5 ảnh kiểm thử) và 10 người còn lại làm người lạ (mọi ảnh dùng để kiểm thử), lặp 10 lần. Ảnh Olivetti đã được cắt sẵn nên không căn chỉnh lại (mục 6.2.3).
+
+| Hệ số ngưỡng | Nhận đúng người đã đăng ký | Người đã đăng ký bị báo Unknown | Người lạ bị nhận nhầm |
+| --- | --- | --- | --- |
+| 0,9 | 71,7% | 28,3% | 0,0% |
+| 1,0 (tự hiệu chỉnh) | 86,0% | 13,5% | 5,4% |
+| 1,1 | 94,1% | 4,3% | 37,1% |
+| 1,2 | 96,8% | 0,9% | 78,0% |
+
+Nếu bỏ ngưỡng và luôn chọn người gần nhất, accuracy trên người đã đăng ký là 97,5%. Bảng cho thấy cái giá của việc phải từ chối người lạ: với 5 ảnh mỗi người, khoảng cách giữa hai ảnh của cùng một người và giữa hai người khác nhau chồng lấn đáng kể, nên mọi ngưỡng đều đánh đổi giữa hai loại lỗi. Ngưỡng tự hiệu chỉnh cân bằng tương đối tốt (5,4% người lạ lọt qua, 13,5% người quen bị từ chối). Trong demo, hệ số 1,0–1,1 phù hợp; chụp nhiều ảnh hơn cho mỗi người, ở nhiều góc và điều kiện sáng, sẽ thu hẹp vùng chồng lấn. Lệnh tái tạo: `python demo/webcam_demo.py --evaluate --data olivetti --threshold-scale 1.0`.
 
 ---
 
