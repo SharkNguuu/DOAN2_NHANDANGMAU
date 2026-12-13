@@ -30,7 +30,9 @@ Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải 
 ```powershell
 python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
 jupyter notebook notebooks/main.ipynb
-python demo/webcam_demo.py         # demo webcam (nâng cao)
+python demo/webcam_demo.py --capture <ten>        # chụp ảnh cho một người vào data/raw/custom/
+python demo/webcam_demo.py --strangers 10         # demo webcam (nâng cao), Q thoát
+python demo/webcam_demo.py --evaluate --data olivetti   # đánh giá người quen / người lạ, không cần camera
 ```
 
 ## Cấu trúc thư mục
