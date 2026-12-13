@@ -30,6 +30,7 @@ Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải 
 ```powershell
 python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
 jupyter notebook notebooks/main.ipynb
+jupyter notebook notebooks/kmeans_gmm.ipynb    # chỉ phần phân cụm (TV3); hình và bảng lưu vào outputs/
 python demo/webcam_demo.py --capture <ten>        # chụp ảnh cho một người vào data/raw/custom/
 python demo/webcam_demo.py --strangers 10         # demo webcam (nâng cao), Q thoát
 python demo/webcam_demo.py --evaluate --data olivetti   # đánh giá người quen / người lạ, không cần camera
@@ -49,7 +50,7 @@ src/
   pca_lda.py     [TV2]  PCA (Eigenfaces), LDA (Fisherfaces)
   classifiers.py [TV2]  k-NN, Logistic Regression (softmax, gradient descent)
   pipelines.py   [TV2]  4 luồng đặc trưng + cross-validation
-  clustering.py  [TV3]  K-Means, GMM, silhouette, Rand Index, purity
+  clustering.py  [TV3]  K-Means, GMM, silhouette, Rand Index, ARI, purity
 experiments/lbp_experiments.py  khảo sát LBP + che khuất (TV1)
 experiments/alignment_experiment.py  căn chỉnh trên ảnh bị lệch (TV1)
 experiments/lbp_make_figures.py  sinh hình cho báo cáo phần LBP (TV1)
@@ -91,4 +92,7 @@ Mỗi file `src/` có các hàm/lớp đánh dấu `TODO(TVx)` và `raise NotImp
 Test tương ứng sẽ tự chuyển từ *skipped* sang *passed* khi cài đặt xong.
 
 ## Khai báo sử dụng AI
-Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Nhóm chịu trách nhiệm toàn bộ mã nguồn nộp.
+Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Phần TV3: Claude hỗ trợ cài đặt `src/clustering.py`,
+soạn `notebooks/kmeans_gmm.ipynb` và bản nháp báo cáo mục 4, 5.4, 6.3; thành viên TV3 chạy kiểm thử
+(`tests/test_clustering.py`) và chịu trách nhiệm phần này. Khai báo của TV1 và TV2 do từng người bổ sung.
+Nhóm chịu trách nhiệm toàn bộ mã nguồn nộp.
