@@ -32,7 +32,16 @@ data/raw/custom/
 └── ...
 ```
 
-Đọc bằng `src.data.load_folder_dataset("data/raw/custom")`.
+Cách nhanh nhất là chụp bằng chính demo (mỗi người tự chạy trên máy có webcam, tên không dấu):
+
+```powershell
+python demo/webcam_demo.py --capture thong
+```
+
+SPACE chụp một ảnh, A bật/tắt tự chụp 2 ảnh/giây, Q thoát. Demo chỉ lưu khi dò được 2 mắt; ảnh lưu là vùng mặt có lề, 200×200, xám. Nên chụp khoảng 20 ảnh mỗi người: đổi góc mặt, biểu cảm, ánh sáng, có và không đeo kính. Ảnh chụp bằng điện thoại cũng dùng được: chép vào `data/raw/custom/<tên>/`, demo tự dò mặt khi huấn luyện.
+
+Thư mục này nằm trong `.gitignore`: **không đưa ảnh mặt lên git**, gửi nhau qua kênh riêng của nhóm.
+Đọc bằng `src.data.load_folder_dataset("data/raw/custom", size=(200, 200))`.
 
 ## Dữ liệu mẫu
 `src.data.make_synthetic_faces()` sinh một tập giả nhỏ để chạy thử test/notebook khi chưa tải dữ liệu thật.
