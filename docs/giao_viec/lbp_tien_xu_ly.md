@@ -35,11 +35,20 @@ Bạn phụ trách **dữ liệu, tiền xử lý, căn chỉnh khuôn mặt và
    - Phần LBP trong mục 6.2 và phần che khuất trong mục 6.4.
    - Khoảng 5 trang. Làm 3–4 slide tương ứng.
 
+**Việc nhận thêm từ Thiên** (chia lại để giảm tải cho Thiên)
+8. **Demo webcam (điểm cộng)**, `demo/webcam_demo.py`:
+   - Huấn luyện trên ảnh tự chụp `data/raw/custom/<tên>/` (mỗi thành viên khoảng 20 ảnh, không đưa lên git), có thể gộp Olivetti làm người lạ.
+   - Mỗi khung hình: Haar cascade, `preprocess.align_face`, `equalize_hist`, pipeline tốt nhất của Tuấn (`make_pipeline` + `KNNClassifier`); gán "Unknown" khi khoảng cách vượt ngưỡng.
+   - Quay video demo khoảng 1 phút; viết phần webcam trong mục 6.4.
+9. **Ghép báo cáo PDF 15–20 trang** theo `report/outline.md`:
+   - Ghép `report/du_lieu_lbp.md`, `report/pca_lda_recognition.md` của Tuấn và phần phân cụm của Thiên; thống nhất số hình, số bảng, tài liệu tham khảo.
+   - Thêm bảng phân công và tỷ lệ đóng góp, mục khai báo sử dụng AI.
+
 **Mốc thời gian**
 - Tuần 1: dữ liệu và tiền xử lý.
 - Tuần 2: LBP, push sớm để Tuấn và Thiên dùng.
 - Tuần 3: khảo sát LBP.
 - Tuần 4: ảnh che khuất.
-- Tuần 5: báo cáo và slide.
+- Tuần 4–5: demo webcam, ghép báo cáo PDF, slide phần của bạn.
 
 Xong phần nào thì push nhánh `lbp` và tạo pull request hoặc báo nhóm để gộp vào `main`.
