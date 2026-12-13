@@ -6,8 +6,8 @@ Phần này gồm nháp phần LBP của mục 2, các mục 3, 5.1, nửa LBP c
 Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments/lbp_experiments.py`, `experiments/alignment_experiment.py`, `experiments/lbp_make_figures.py`.
 
 > **Lưu ý trước khi nộp**
-> - Mọi số liệu ở mục 6 (cả phần LFW) đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py`, rồi thay số. LFW: thêm `--data lfw --quick` (khoảng 30 phút mỗi lượt).
-> - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo webcam khi hoàn thành (demo phải gọi `preprocess.align_face`).
+> - `KNNClassifier` tự cài của TV2 đã có trên nhánh `pca-lda`. Các số liệu LBP hiện có từng được chạy bằng 1-NN tạm của scikit-learn; trước khi nộp, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py` không kèm `--interim-knn`/`--quick`, rồi thay các bảng và hình. LFW: thêm `--data lfw --quick` (khoảng 30 phút mỗi lượt).
+> - Demo webcam (`demo/webcam_demo.py`) đã gọi `preprocess.align_face` cho mọi khung hình, khớp với câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3.
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
 > - Hình trong `figures/lbp/` sinh lại bằng `python experiments/lbp_make_figures.py`.
 
@@ -15,9 +15,11 @@ Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments
 
 ## 2. Khảo sát ngắn (nháp phần LBP)
 
-> Nháp phần đặc trưng cục bộ của mục 2. Tuấn bổ sung đoạn Eigenfaces/Fisherfaces, cả nhóm bổ sung đặc trưng học sâu (FaceNet/ArcFace) khi ghép.
+> Nháp phần đặc trưng cục bộ của mục 2. Cả nhóm bổ sung đặc trưng học sâu (FaceNet/ArcFace) khi ghép.
 
 Các phương pháp nhận dạng khuôn mặt cổ điển chia thành hai hướng. Hướng **toàn cục** coi cả ảnh là một vector và chiếu xuống không gian ít chiều: Eigenfaces dùng PCA [9], Fisherfaces dùng LDA để tối đa độ tách giữa các lớp [10]. Vì mỗi toạ độ sau khi chiếu phụ thuộc vào mọi điểm ảnh, các phương pháp này nhạy với thay đổi ánh sáng, lệch vị trí và che khuất cục bộ. Hướng **cục bộ** mô tả khuôn mặt bằng thống kê của các mẫu nhỏ quanh từng điểm ảnh, và LBP là đại diện tiêu biểu.
+
+Với Eigenfaces, PCA trừ ảnh trung bình rồi giữ các hướng có phương sai lớn nhất; mỗi khuôn mặt được biểu diễn bằng các hệ số chiếu lên những eigenface này [9]. Cách học không cần nhãn danh tính, nhưng các biến thiên chiếu sáng hoặc căn chỉnh có thể chiếm phương sai lớn dù không giúp phân biệt người. Fisherfaces dùng nhãn để chọn hướng làm tăng độ phân tán giữa các danh tính so với độ phân tán trong cùng danh tính [10]. Vì ma trận phân tán trong lớp thường suy biến khi số pixel lớn hơn số ảnh, quy trình Fisherfaces giảm chiều bằng PCA trước LDA; số chiều phân biệt tối đa là số lớp trừ một. Hai phương pháp vẫn là phép chiếu toàn cục nên một thay đổi cục bộ như che mắt hoặc miệng có thể tác động đến nhiều hệ số.
 
 LBP ra đời cho bài toán phân loại kết cấu. Ojala và cộng sự [1] đề xuất toán tử trên cửa sổ 3×3: so sánh 8 lân cận với điểm trung tâm để được một mã 8 bit, rồi mô tả vùng ảnh bằng histogram các mã và so khớp các phân phối này. Nghiên cứu sau [2] tổng quát hoá thành LBP tròn $(P, R)$ với $P$ điểm lấy mẫu trên đường tròn bán kính $R$ có nội suy, cho phép mô tả kết cấu ở nhiều thang. Bài báo này cũng đưa ra hai ý quan trọng: **mẫu đồng nhất** (uniform, tối đa 2 lần chuyển bit) chiếm phần lớn mã trên ảnh tự nhiên nên có thể gộp các mã còn lại vào một bin mà ít mất thông tin; và phép lấy **min theo xoay vòng bit** tạo đặc trưng bất biến với phép xoay. Vì chỉ dùng dấu của hiệu mức xám, mọi biến thể LBP bất biến với biến đổi độ sáng đơn điệu.
 
