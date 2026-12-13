@@ -7,7 +7,7 @@ Mã nguồn: `src/preprocess.py`, `src/lbp.py`, `src/occlusion.py`, `experiments
 
 > **Lưu ý trước khi nộp**
 > - Mọi số liệu ở mục 6 (cả phần LFW) đang chạy bằng 1-NN **tạm** của scikit-learn vì `KNNClassifier` của TV2 chưa xong. Khi có, chạy lại `python experiments/lbp_experiments.py --data olivetti` và `python experiments/alignment_experiment.py`, rồi thay số. LFW: thêm `--data lfw --quick` (khoảng 30 phút mỗi lượt).
-> - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo của Thiên khi hoàn thành (demo phải gọi `preprocess.align_face`).
+> - Câu "demo webcam bật căn chỉnh" ở mục 3 và 6.2.3 cần khớp với demo webcam khi hoàn thành (demo phải gọi `preprocess.align_face`).
 > - Khung mã và bản nháp này được soạn với sự hỗ trợ của trợ lý AI (Claude); cần ghi vào mục khai báo sử dụng AI.
 > - Hình trong `figures/lbp/` sinh lại bằng `python experiments/lbp_make_figures.py`.
 
