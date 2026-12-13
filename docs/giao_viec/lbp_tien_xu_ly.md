@@ -40,6 +40,7 @@ Bạn phụ trách **dữ liệu, tiền xử lý, căn chỉnh khuôn mặt và
    - Huấn luyện trên ảnh tự chụp `data/raw/custom/<tên>/` (mỗi thành viên khoảng 20 ảnh, không đưa lên git), có thể gộp Olivetti làm người lạ.
    - Mỗi khung hình: Haar cascade, `preprocess.align_face`, `equalize_hist`, pipeline tốt nhất của Tuấn (`make_pipeline` + `KNNClassifier`); gán "Unknown" khi khoảng cách vượt ngưỡng.
    - Quay video demo khoảng 1 phút; viết phần webcam trong mục 6.4.
+   - **Đã làm:** `--capture <tên>` để chụp ảnh, chạy trực tiếp, `--image` cho ảnh tĩnh, `--evaluate` cho số liệu báo cáo (nháp ở mục 6.4.3 của `report/du_lieu_lbp.md`). Còn lại: gom ảnh của 3 người, chạy thử trực tiếp, quay video.
 9. **Ghép báo cáo PDF 15–20 trang** theo `report/outline.md`:
    - Ghép `report/du_lieu_lbp.md`, `report/pca_lda_recognition.md` của Tuấn và phần phân cụm của Thiên; thống nhất số hình, số bảng, tài liệu tham khảo.
    - Thêm bảng phân công và tỷ lệ đóng góp, mục khai báo sử dụng AI.
