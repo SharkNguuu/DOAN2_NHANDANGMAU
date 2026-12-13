@@ -30,7 +30,9 @@ Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải 
 ```powershell
 python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
 jupyter notebook notebooks/main.ipynb
-python demo/webcam_demo.py         # demo webcam (nâng cao)
+python demo/webcam_demo.py --capture <ten>        # chụp ảnh cho một người vào data/raw/custom/
+python demo/webcam_demo.py --strangers 10         # demo webcam (nâng cao), Q thoát
+python demo/webcam_demo.py --evaluate --data olivetti   # đánh giá người quen / người lạ, không cần camera
 ```
 
 ## Cấu trúc thư mục
@@ -56,7 +58,7 @@ notebooks/
   pca_lda.ipynb    Eigenfaces, Fisherfaces, nhận dạng có giám sát
   kmeans_gmm.ipynb phân cụm khuôn mặt
   main.ipynb       notebook nộp, ghép từ 3 notebook trên
-demo/webcam_demo.py    demo nhận dạng trực tiếp (TV3)
+demo/webcam_demo.py    demo nhận dạng trực tiếp (TV1)
 report/                báo cáo + slide
 tests/                 test giao diện và đối chiếu sklearn
 outputs/               hình, bảng kết quả sinh ra
@@ -78,9 +80,9 @@ Mọi hàm ngẫu nhiên nhận `random_state` để tái lặp.
 
 | Mã | Thành viên | Phụ trách | Rubric |
 |---|---|---|---|
-| TV1 | Trần Ngọc Thông | Dữ liệu, tiền xử lý, căn chỉnh mặt, LBP (3 biến thể), thử nghiệm che khuất | 1, 2 (2.5đ) |
+| TV1 | Trần Ngọc Thông | Dữ liệu, tiền xử lý, căn chỉnh mặt, LBP (3 biến thể), thử nghiệm che khuất, demo webcam, ghép báo cáo | 1, 2, 8 (~3đ) |
 | TV2 | Đồng Thanh Tuấn | PCA, LDA, Eigen/Fisherfaces, k-NN + LogReg, 4 luồng × 2 bộ phân lớp, CV, khảo sát số chiều | 3, 4 (3.5đ) |
-| TV3 | Lương Trọng Thiên | K-Means, GMM, độ đo phân cụm, t-SNE, demo webcam, ghép notebook/báo cáo | 5, 8 (~3đ) |
+| TV3 | Lương Trọng Thiên | K-Means, GMM, độ đo phân cụm, t-SNE, ghép notebook và slide | 5, 8 (~2đ) |
 
 Mỗi người làm trên nhánh riêng (`lbp`, `pca-lda`, `kmeans-gmm`) rồi gộp vào `main`.
 Hướng dẫn chi tiết từng người: [docs/giao_viec/](docs/giao_viec/).
