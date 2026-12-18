@@ -30,6 +30,7 @@ Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải 
 ```powershell
 python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
 jupyter notebook notebooks/main.ipynb
+python report/build_pdf.py         # dựng report/bao_cao.pdf từ report/bao_cao.md (cần Chrome hoặc Edge, có mạng)
 jupyter notebook notebooks/kmeans_gmm.ipynb    # chỉ phần phân cụm (TV3); hình và bảng lưu vào outputs/
 python demo/webcam_demo.py --capture <ten>        # chụp ảnh cho một người vào data/raw/custom/
 python demo/webcam_demo.py --strangers 10         # demo webcam (nâng cao), Q thoát
