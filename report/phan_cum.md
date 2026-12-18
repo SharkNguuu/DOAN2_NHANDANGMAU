@@ -1,6 +1,6 @@
 # Phần báo cáo của TV3 – Thiên: mục 4, 5.4, 6.3 (để ghép vào báo cáo chung)
 
-> Trạng thái: đã có đủ số liệu, còn một chỗ chờ kết quả kiểm chứng GMM (tìm chuỗi `[ĐIỀN`).
+> Trạng thái: đã đủ số liệu. Bản nộp đã ghép nằm ở `bao_cao.md` / `bao_cao.pdf`.
 > Trích dẫn đang ở dạng *(tác giả, năm)*; khi ghép đổi sang số thứ tự theo danh mục chung của nhóm.
 
 ## 4. Thiết kế hệ thống
@@ -106,8 +106,6 @@ RI, ARI, purity so sánh được giữa các không gian.
 \* LDA được học bằng nhãn của chính tập đang đánh giá nên chỉ là cận trên lạc quan, không dùng để so sánh với các đặc trưng
 khác (so sánh công bằng ở phần "Kiểm tra rò rỉ nhãn" bên dưới).
 
-> [Ghi chú cho bạn, xoá khi hoàn thiện: mọi hàng của bảng lấy từ `outputs/clustering_results.csv` của bạn (bản chạy mới).]
-
 **Nhận xét (phần đã có số liệu).**
 - *LBP phân cụm tốt hơn ảnh làm phẳng:* ARI 0,575 so với 0,383 và purity 0,736 so với 0,609. Một cách giải thích hợp lý
   là khoảng cách Euclid trên pixel nhạy với thay đổi ánh sáng và dịch chuyển nhỏ, còn histogram LBP theo ô ít nhạy
@@ -117,8 +115,8 @@ khác (so sánh công bằng ở phần "Kiểm tra rò rỉ nhãn" bên dưới
   0,622). Chênh lệch này cùng cỡ độ lệch chuẩn giữa các lần chạy (0,01–0,02) nên chưa kết luận chắc là GMM tốt hơn.
   Một giải thích hợp lý là ở hàng nghìn chiều mật độ Gauss của mỗi điểm tập trung vào một thành phần (responsibility gần 0
   hoặc 1) nên EM khởi tạo từ K-Means ít đổi nhãn. Kiểm chứng (cell "Kiểm chứng: vì sao GMM gần như trùng K-Means" của notebook, seed 0):
-  [ĐIỀN: bảng Pixel, LBP, PCA, LBP+PCA, LDA* với tỉ lệ điểm có responsibility cực đại > 0,99 và tỉ lệ điểm GMM gán
-  khác nhãn K-Means.]
+  tỉ lệ điểm có responsibility cực đại > 0,99 là 1,000 ở Pixel, LBP, LBP+PCA và LDA*, 0,990 ở PCA; tỉ lệ điểm GMM gán khác
+  nhãn K-Means là 0,7% (Pixel), 0% (LBP), 4,5% (PCA), 2,0% (LBP+PCA) và 0% (LDA*), khớp với giả thuyết.
 - *Giảm chiều bằng PCA giúp LBP:* LBP+PCA đạt ARI 0,622 (K-Means) và 0,639 (GMM), cao hơn LBP 0,575, còn purity tăng từ
   0,736 lên 0,758 và 0,767. Trên ảnh làm phẳng, PCA(50) chỉ nhỉnh hơn Pixel (ARI 0,412 so với 0,383). Giả thuyết: vector LBP
   2891 chiều có nhiều chiều thừa và nhiễu mà PCA loại bớt; chưa kiểm chứng riêng.
