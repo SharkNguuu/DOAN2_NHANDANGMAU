@@ -29,13 +29,15 @@ Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải 
 
 ```powershell
 python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
-jupyter notebook notebooks/main.ipynb
+jupyter notebook notebooks/main.ipynb          # notebook nộp: tái tạo các kết quả chính của báo cáo
 python report/build_pdf.py         # dựng report/bao_cao.pdf từ report/bao_cao.md (cần Chrome hoặc Edge, có mạng)
 jupyter notebook notebooks/kmeans_gmm.ipynb    # chỉ phần phân cụm (TV3); hình và bảng lưu vào outputs/
 python demo/webcam_demo.py --capture <ten>        # chụp ảnh cho một người vào data/raw/custom/
 python demo/webcam_demo.py --strangers 10         # demo webcam (nâng cao), Q thoát
 python demo/webcam_demo.py --evaluate --data olivetti   # đánh giá người quen / người lạ, không cần camera
 ```
+
+`main.ipynb` chạy hết khoảng 10 phút. Nhớ kích hoạt `.venv` trước khi mở: phiên bản OpenCV khác (ví dụ 5.x) làm kết quả căn chỉnh lệch nhẹ so với báo cáo.
 
 ## Cấu trúc thư mục
 
@@ -88,9 +90,6 @@ Mọi hàm ngẫu nhiên nhận `random_state` để tái lặp.
 
 Mỗi người làm trên nhánh riêng (`lbp`, `pca-lda`, `kmeans-gmm`) rồi gộp vào `main`.
 Hướng dẫn chi tiết từng người: [docs/giao_viec/](docs/giao_viec/).
-
-Mỗi file `src/` có các hàm/lớp đánh dấu `TODO(TVx)` và `raise NotImplementedError` — người phụ trách điền vào.
-Test tương ứng sẽ tự chuyển từ *skipped* sang *passed* khi cài đặt xong.
 
 ## Khai báo sử dụng AI
 Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Phần TV3: Claude hỗ trợ cài đặt `src/clustering.py`,
