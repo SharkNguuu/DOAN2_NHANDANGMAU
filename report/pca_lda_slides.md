@@ -1,57 +1,50 @@
-# Slide TV2 — PCA/LDA và nhận dạng có giám sát
+# PCA/LDA và nhận dạng có giám sát — phần Tuấn (khoảng 5 phút)
 
-## Slide 1 — Bài toán và quy trình
+**Thời lượng dự kiến:** 4 phút 45 giây, 5 slide. Phần giới thiệu tập Olivetti nằm ở phần của Thông; không lặp lại.
 
-- Nhận dạng 40 danh tính trên 400 ảnh Olivetti, 64×64; mỗi người có 10 ảnh.
-- So sánh bốn biểu diễn: LBP, PCA, LDA và LBP→PCA.
-- Mỗi biểu diễn kết hợp với k-NN và Softmax; đánh giá 5-fold stratified, seed 0.
-- Giữ PCA/LDA và chuẩn hóa Softmax bên trong mỗi fold để tránh rò rỉ dữ liệu.
+## Slide 1 — Câu hỏi và cách đánh giá (35 giây)
 
-**Hình gợi ý:** sơ đồ `ảnh → LBP/PCA/LDA → k-NN/Softmax → dự đoán`, kèm 4–6 ảnh Olivetti mẫu.
+- So sánh bốn biểu diễn ảnh — LBP, PCA, LDA, LBP→PCA — với k-NN và Softmax.
+- Dùng 5-fold stratified CV, seed 0; PCA/LDA và chuẩn hóa Softmax chỉ fit trên train fold.
 
-## Slide 2 — PCA và LDA
+**Hình:** sơ đồ `đặc trưng → bộ phân lớp → dự đoán`; ghi chú train/test bên trong từng fold.
 
-- PCA căn tâm ảnh, phân rã thin SVD; `λ=σ²/(N−1)`, Eigenfaces là các hàng của `Vᵀ`.
-- Chọn 90–95% phương sai cần 81–134 chiều trên các train fold; kiểm tra reconstruction khớp tổng trị riêng bỏ (sai số số học < `6e-14`).
-- LDA tính `S_W`, `S_B`, tối ưu `J(w)=wᵀS_Bw / wᵀS_Ww`.
-- PCA tiền xử lý trước LDA được khảo sát; pipeline hiện mặc định 100 chiều, tốt và ổn định hơn baseline 280 chiều.
-- Fisherfaces giải `S_Bw=λS_Ww` có ridge; tối đa `C−1=39` chiều phân biệt.
-- So với sklearn: PCA top-10 cosine nhỏ nhất 1.000; LDA cùng PCA projection cosine nhỏ nhất 0.999998.
+## Slide 2 — Hai cách biểu diễn: PCA và LDA (60 giây)
 
-**Hình:** `figures/pca_lda/eigenfaces.png`, `figures/pca_lda/fisherfaces.png` và mũi tên PCA→LDA.
+- PCA dùng thin SVD sau khi trừ ảnh trung bình; giữ pixel ở thang gốc, không z-score trước PCA.
+- Giữ 90–95% phương sai cần khoảng 81–134 chiều; Eigenfaces cho thấy các hướng biến thiên chính của khuôn mặt.
+- LDA tìm hướng tăng phân tán giữa người, giảm phân tán trong cùng người; PCA 100 chiều đứng trước LDA, tối đa 39 hướng Fisher.
 
-## Slide 3 — Bộ phân lớp và kiểm soát đánh giá
+**Hình:** `figures/pca_lda/eigenfaces.png`, `figures/pca_lda/fisherfaces.png`.
 
-- k-NN: Euclidean cho PCA/LDA; chi-square cho histogram LBP; xử lý phiếu hòa xác định.
-- Softmax: cross-entropy + L2; gradient descent, z-score fit trên train fold.
-- CV gộp 4 luồng × 2 classifier; bảng có accuracy ± std, F1 macro, train/predict time.
-- Confusion matrix được cộng qua mọi fold; mọi ảnh có đúng một dự đoán test.
+## Slide 3 — Kết quả nhận dạng (75 giây)
 
-**Hình gợi ý:** block công thức chi-square/softmax và sơ đồ một fold train/test.
+| Biểu diễn | k-NN | Softmax |
+| --- | ---: | ---: |
+| LBP | 98,00% | 99,50% |
+| PCA | 91,75% | 96,00% |
+| LDA (PCA 100) | 96,75% | 96,00% |
+| LBP + PCA | 96,50% | **99,75%** |
 
-## Slide 4 — Kết quả nhận dạng
+- LBP + PCA + Softmax đúng 399/400 ảnh; LBP + Softmax đạt 99,50%.
+- k-NN `k=1` trùng dự đoán với scikit-learn 100%; các khác biệt ở `k=3` đều là trường hợp hòa phiếu.
 
-- Tốt nhất: LBP→PCA + Softmax, accuracy `0.9975 ± 0.0050`, F1 macro `0.9973`.
-- LBP + Softmax đạt `0.9950 ± 0.0061`; LBP + k-NN đạt `0.9800 ± 0.0100`.
-- PCA + Softmax đạt `0.9600`; LDA (PCA 100) + Softmax `0.9600`; LDA (PCA 100) + k-NN `0.9675`.
-- Confusion matrix có một lỗi: `s10 → s8`; tổng 399/400 đúng.
-- So sánh holdout: Softmax và LogisticRegression cùng accuracy `0.8375`, dự đoán trùng `93.75%`.
-- Với k-NN, `k=1` trùng sklearn `100%`; ở `k=3`, các dự đoán khác đều rơi vào ca hòa phiếu.
+**Hình:** bảng đầy đủ ở `tables/pca_lda/cv_results.md` và confusion matrix ở `figures/pca_lda/confusion_matrix.png`.
 
-**Hình:** `figures/pca_lda/confusion_matrix.png` và bảng accuracy trong `tables/pca_lda/cv_results.md`.
+## Slide 4 — Vì sao cần chọn chiều PCA trước LDA? (70 giây)
 
-## Slide 5 — Số chiều, khuyến nghị và giới hạn
+- PCA 100 chiều trước LDA đạt 96,75% (độ lệch chuẩn 1,27 điểm phần trăm); giữ 280 chiều chỉ đạt 52,00% (8,39 điểm phần trăm).
+- Condition number của scatter trong lớp tăng từ khoảng `5×10²` lên `10⁸`; các hướng phương sai nhỏ bị khuếch đại và làm khoảng cách k-NN nhiễu.
+- Với PCA 100, khoảng 30 hướng LDA đã đạt khoảng 97%; dùng đủ 39 hướng không đảm bảo tốt hơn.
 
-- PCA: điểm gối khoảng 30–50; fold 0 giữ 84.22% phương sai ở 50 chiều, với accuracy k-NN `0.9175` và Softmax `0.9575`.
-- Thử bỏ PC1–PC3 không cải thiện ổn định; ở k=100, k-NN đổi `0.9200→0.9300`, Softmax giữ `0.9575`. Pixel không z-score; PCA được fit bên trong từng fold.
-- Tăng lên 100–200 chiều gần như không tăng kết quả; Softmax dao động nhẹ.
-- PCA trước LDA 100 chiều cho 1-NN `0.9675 ± 0.0127`; 280 chiều giảm còn `0.5200 ± 0.0839` trên Olivetti 64×64.
-- Sau PCA 100, LDA + k-NN đạt `0.9700` ở khoảng 30 chiều; giới hạn lý thuyết vẫn là 39.
-- k-NN tốt nhất tại `k=1`; loss Softmax giảm nhanh hơn trong dải learning rate 0.01→0.2.
-- Embedding LDA cho phân cụm được tạo out-of-fold; nhãn test không tham gia fit LDA của chính mẫu đó.
+**Hình:** `figures/pca_lda/lda_pre_pca_sweep.png`; nêu một cặp 100/280 chiều thay vì trình bày cả sweep.
 
-**Hình:** `figures/pca_lda/pca_dimension_sweep.png`, `figures/pca_lda/lda_dimension_sweep.png`, `figures/pca_lda/lda_pre_pca_sweep.png`, `figures/pca_lda/knn_k_sweep.png`.
+## Slide 5 — Kết luận và bàn giao (45 giây)
 
-## Khai báo hỗ trợ AI
+- Trên thiết lập này, LBP + PCA + Softmax đứng đầu; PCA nén ảnh tốt, còn LDA cần PCA tiền xử lý vừa phải.
+- Mọi phép học được fit riêng trong train fold; embedding LDA gửi cho phân cụm là out-of-fold để tránh rò rỉ nhãn.
+- Kết quả xác nhận trên Olivetti; chưa khái quát sang dữ liệu ngoài đời chỉ từ bộ này.
 
-AI hỗ trợ triển khai thuật toán, kiểm tra rò rỉ/gradient, tạo thí nghiệm và biên soạn bản nháp slide. Số liệu trên được chạy thật; nhóm xác nhận lại trên bộ ảnh chính thức trước khi nộp.
+**Hình:** sơ đồ tóm tắt luồng tốt nhất và nhánh embedding out-of-fold cho phần phân cụm.
+
+**Khai báo AI (để ở ghi chú hoặc chân trang, không tính vào thời lượng nói):** AI hỗ trợ hiện thực hóa/rà soát PCA, LDA, k-NN, Softmax và pipeline; xây dựng thí nghiệm, kiểm tra rò rỉ/gradient, đối chiếu scikit-learn và soạn bản nháp báo cáo/slide. Tuấn chạy lại, rà soát số liệu và chịu trách nhiệm phần này.

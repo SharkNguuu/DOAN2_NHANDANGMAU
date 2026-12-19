@@ -98,5 +98,7 @@ soạn `notebooks/kmeans_gmm.ipynb` và bản nháp báo cáo mục 4, 5.4, 6.3;
 (`tests/test_clustering.py`, `tests/test_kernel_pca.py`) và chịu trách nhiệm phần này.
 Phần TV1: thành viên TV1 phụ trách dữ liệu, tiền xử lý, LBP và demo, thu thập ảnh webcam cùng nhóm, chạy thử và chịu
 trách nhiệm phần này; Claude hỗ trợ viết mã, kiểm thử và soạn bản nháp notebook, báo cáo, slide.
-Khai báo của TV2 do Tuấn bổ sung.
+Phần TV2: AI hỗ trợ hiện thực hóa và rà soát `src/pca_lda.py`, `src/classifiers.py`, `src/pipelines.py`; xây dựng thí nghiệm,
+kiểm tra rò rỉ dữ liệu/gradient và đối chiếu với scikit-learn; soạn bản nháp báo cáo nhận dạng và slide. Tuấn chạy lại,
+rà soát số liệu trên Olivetti và chịu trách nhiệm nội dung phần này.
 Nhóm chịu trách nhiệm toàn bộ mã nguồn nộp.
