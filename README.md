@@ -54,6 +54,7 @@ src/
   classifiers.py [TV2]  k-NN, Logistic Regression (softmax, gradient descent)
   pipelines.py   [TV2]  4 luồng đặc trưng + cross-validation
   clustering.py  [TV3]  K-Means, GMM, silhouette, Rand Index, ARI, purity
+  kernel_pca.py  [TV3]  Kernel PCA (điểm cộng): nhân tuyến tính / đa thức / RBF
 experiments/lbp_experiments.py  khảo sát LBP + che khuất (TV1)
 experiments/alignment_experiment.py  căn chỉnh trên ảnh bị lệch (TV1)
 experiments/lbp_make_figures.py  sinh hình cho báo cáo phần LBP (TV1)
@@ -92,7 +93,7 @@ Mỗi người làm trên nhánh riêng (`lbp`, `pca-lda`, `kmeans-gmm`) rồi g
 Hướng dẫn chi tiết từng người: [docs/giao_viec/](docs/giao_viec/).
 
 ## Khai báo sử dụng AI
-Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Phần TV3: Claude hỗ trợ cài đặt `src/clustering.py`,
+Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Phần TV3: Claude hỗ trợ cài đặt `src/clustering.py`, `src/kernel_pca.py`,
 soạn `notebooks/kmeans_gmm.ipynb` và bản nháp báo cáo mục 4, 5.4, 6.3; thành viên TV3 chạy kiểm thử
-(`tests/test_clustering.py`) và chịu trách nhiệm phần này. Khai báo của TV1 và TV2 do từng người bổ sung.
+(`tests/test_clustering.py`, `tests/test_kernel_pca.py`) và chịu trách nhiệm phần này. Khai báo của TV1 và TV2 do từng người bổ sung.
 Nhóm chịu trách nhiệm toàn bộ mã nguồn nộp.
