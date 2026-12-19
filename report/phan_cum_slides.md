@@ -41,7 +41,7 @@
 - Kiểm tra công bằng: học PCA/LDA trên 30 người, phân cụm 10 người chưa từng thấy (100 ảnh, k = 10).
 - Kết quả (ARI / purity, K-Means): LDA `0,790 / 0,890`; LBP `0,662 / 0,788`; PCA `0,434 / 0,652`; LBP + PCA `0,384 / 0,592`.
 - LBP + PCA đảo từ hạng nhất xuống hạng cuối: giả thuyết là PCA học trên người cũ giữ các hướng biến thiên của người cũ (chưa kiểm chứng riêng).
-- Bài học: LDA với PCA đứng trước quá nhiều chiều (N − C = 280) làm S_W gần suy biến, cho ARI = 1,000 ảo; dùng PCA 50 chiều. Cùng nguyên nhân với kết quả 1-NN 96,8% → 52,0% ở phần của Tuấn.
+- Bài học: LDA với PCA đứng trước quá nhiều chiều (N − C = 360, vì học trên cả 400 ảnh) làm S_W gần suy biến, cho ARI = 1,000 ảo; dùng PCA 50 chiều. Cùng nguyên nhân với kết quả 1-NN 96,8% → 52,0% ở phần của Tuấn.
 
 **Hình:** bảng "Phân cụm 10 người mới" ở mục 6.4 và `figures/clustering/cluster_dim_lda.png`.
 
