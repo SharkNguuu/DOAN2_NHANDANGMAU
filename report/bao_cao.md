@@ -123,7 +123,7 @@ Ba nguyên tắc được giữ trong toàn bộ thí nghiệm:
 
 - **Tự cài phần lõi.** scikit-learn chỉ dùng để tải dữ liệu, đối chiếu kết quả và vẽ t-SNE. SciPy được dùng để giải bài toán trị riêng tổng quát của LDA, OpenCV để dò mặt/mắt và nội suy ảnh.
 - **Không rò rỉ dữ liệu.** PCA, LDA và phép chuẩn hoá của Softmax chỉ học trên phần huấn luyện của từng fold.
-- **Tái lập được.** Mọi bước ngẫu nhiên có seed cố định; 46 kiểm thử tự động kiểm tra giao diện, các tính chất toán học và đối chiếu với scikit-learn trên dữ liệu nhỏ.
+- **Tái lập được.** Mọi bước ngẫu nhiên có seed cố định; 51 kiểm thử tự động kiểm tra giao diện, các tính chất toán học và đối chiếu với scikit-learn trên dữ liệu nhỏ.
 
 # 5. Phương pháp
 
@@ -225,11 +225,17 @@ $$
 
 với $N_j = \sum_i r_{ij}$. Bước E tính trong miền log bằng log-sum-exp để tránh underflow. Hiệp phương sai chéo được chọn vì ma trận đầy đủ suy biến khi số ảnh nhỏ hơn số chiều; $\varepsilon$ bằng $10^{-3}$ lần phương sai trung bình của đặc trưng. GMM khởi tạo từ nhãn K-Means.
 
-**Kernel PCA** [@scholkopf] là PCA tuyến tính trong một không gian đặc trưng ngầm định, chỉ cần ma trận nhân $K_{ij}=k(x_i,x_j)$. Đồ án dùng nhân RBF $k(x,y)=e^{-\gamma\lVert x-y\rVert^2}$. Sau khi căn giữa $K_c=K-1_NK-K1_N+1_NK1_N$, thuật toán giải $K_c a=\lambda a$, giữ 50 vector riêng lớn nhất và chuẩn hoá $a/\sqrt{\lambda}$; ảnh mới được chiếu bằng $z=K_c(x,X)\,a/\sqrt{\lambda}$, trong đó $K_c(x,X)$ căn giữa theo thống kê của tập huấn luyện. Tham số $\gamma$ đặt bằng nghịch đảo trung vị bình phương khoảng cách giữa các cặp ảnh (median heuristic, không dùng nhãn), được 0,00261 trên Olivetti. Cài đặt tự viết bằng NumPy và được đối chiếu với scikit-learn cho cả ba nhân (tuyến tính, đa thức, RBF) trong `tests/test_kernel_pca.py`.
+**Kernel PCA** [@scholkopf] là PCA tuyến tính trong một không gian đặc trưng ngầm định, chỉ cần ma trận nhân $K_{ij}=k(x_i,x_j)$. Đồ án dùng nhân RBF $k(x,y)=e^{-\gamma\lVert x-y\rVert^2}$. Ma trận nhân được căn giữa:
+
+$$
+K_c = K - 1_N K - K 1_N + 1_N K 1_N .
+$$
+
+Thuật toán giải $K_c a=\lambda a$, giữ 50 vector riêng lớn nhất và chuẩn hoá $a/\sqrt{\lambda}$; ảnh mới được chiếu bằng $z=K_c(x,X)\,a/\sqrt{\lambda}$, trong đó $K_c(x,X)$ căn giữa theo thống kê của tập huấn luyện. Tham số $\gamma$ đặt bằng nghịch đảo trung vị bình phương khoảng cách giữa các cặp ảnh (median heuristic, không dùng nhãn), được 0,00261 trên Olivetti. Cài đặt tự viết bằng NumPy và được đối chiếu với scikit-learn cho cả ba nhân (tuyến tính, đa thức, RBF) trong `tests/test_kernel_pca.py`.
 
 **Độ đo.** Với $n_{ij}$ là số ảnh của người $i$ nằm trong cụm $j$, $a_i$ và $b_j$ là tổng hàng và tổng cột:
 
-- *Silhouette* $s(i)=\dfrac{b(i)-a(i)}{\max(a(i),b(i))}$, với $a(i)$, $b(i)$ là khoảng cách trung bình tới cùng cụm và tới cụm gần nhất khác. Không cần nhãn thật, nhưng chỉ so sánh được trong cùng một không gian đặc trưng.
+- *Silhouette* $s(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}$, với $a(i)$, $b(i)$ là khoảng cách trung bình tới cùng cụm và tới cụm gần nhất khác. Không cần nhãn thật, nhưng chỉ so sánh được trong cùng một không gian đặc trưng.
 - *Rand Index* là tỉ lệ cặp ảnh được xếp nhất quán với nhãn thật. Với 40 người, hầu hết các cặp là khác người nên RI luôn cao.
 - *Purity* $=\frac1N\sum_j\max_i n_{ij}$ là tỉ lệ ảnh thuộc về người chiếm đa số trong cụm của nó.
 - *ARI* hiệu chỉnh RI theo kỳ vọng ngẫu nhiên $E$, có kỳ vọng bằng 0 với phân cụm ngẫu nhiên và bằng 1 khi hoàn hảo:
@@ -362,7 +368,7 @@ LBP gần như không bị ảnh hưởng trên Olivetti: vùng bị che chỉ l
 - **GMM trùng K-Means ở hàng nghìn chiều.** Với Pixel và LBP, mọi ảnh đều có xác suất thuộc một cụm trên 0,99, nên EM khởi tạo từ K-Means chỉ đổi nhãn 0,7% và 0% số ảnh. Ở 50 chiều, GMM đổi 4,5% (PCA) và 2,0% (LBP + PCA), và ARI nhỉnh hơn 0,02–0,03, cùng cỡ với độ lệch chuẩn.
 - **RI gây hiểu nhầm**: mọi cấu hình đều trên 0,96 trong khi ARI trải từ 0,38 đến 0,91.
 
-<table-caption id="tab:kpca">Kernel PCA (RBF, 50 chiều) so với PCA tuyến tính và Pixel, $k=40$.</table-caption>
+<table-caption id="tab:kpca">Kernel PCA (RBF, 50 chiều) so với PCA tuyến tính và Pixel, <i>k</i> = 40.</table-caption>
 
 | Đặc trưng | Phương pháp | ARI | Purity |
 | --- | --- | --- | --- |
@@ -373,9 +379,9 @@ LBP gần như không bị ảnh hưởng trên Olivetti: vùng bị che chỉ l
 | Pixel (4096) | K-Means | 0,383 ± 0,037 | 0,609 ± 0,031 |
 | | GMM | 0,384 ± 0,036 | 0,609 ± 0,031 |
 
-Kernel PCA với nhân RBF phân cụm tốt hơn PCA tuyến tính cùng số chiều: ARI 0,445 so với 0,412 với K-Means và 0,462 so với 0,440 với GMM, purity tăng khoảng 0,01. Cải thiện nhỏ nhưng nhất quán ở cả hai phương pháp và cả hai độ đo; riêng với GMM, chênh lệch ARI 0,022 chỉ xấp xỉ một độ lệch chuẩn kết hợp giữa hai cấu hình ($\sqrt{0,009^2+0,019^2}\approx0,021$), nên mức tăng này cần được diễn giải thận trọng. Kernel PCA cao hơn Pixel khoảng 0,06–0,08 ARI, nhưng vẫn thấp hơn LBP (0,575) và LBP + PCA (0,62–0,64). Có thể hiểu là phi tuyến hoá các pixel thô chưa khắc phục được điểm yếu của pixel (nhạy với ánh sáng và độ lệch vị trí); đây là giả thuyết, chưa kiểm chứng riêng.
+Kernel PCA với nhân RBF phân cụm tốt hơn PCA tuyến tính cùng số chiều: ARI 0,445 so với 0,412 với K-Means và 0,462 so với 0,440 với GMM, purity tăng khoảng 0,01. Cải thiện nhỏ nhưng nhất quán ở cả hai phương pháp và cả hai độ đo; riêng với GMM, chênh lệch ARI 0,022 chỉ xấp xỉ một độ lệch chuẩn kết hợp giữa hai cấu hình ($\sqrt{0{,}009^2+0{,}019^2}\approx0{,}021$), nên mức tăng này cần được diễn giải thận trọng. Kernel PCA cao hơn Pixel khoảng 0,06–0,08 ARI, nhưng vẫn thấp hơn LBP (0,575) và LBP + PCA (0,62–0,64). Có thể hiểu là phi tuyến hoá các pixel thô chưa khắc phục được điểm yếu của pixel (nhạy với ánh sáng và độ lệch vị trí); đây là giả thuyết, chưa kiểm chứng riêng.
 
-<figure id="fig:kpcagamma"><img src="figures/clustering/cluster_kernel_pca_gamma.png" style="width:42%"><figcaption>Ảnh hưởng của $\gamma$ (nhân với median heuristic) lên phân cụm K-Means trên Kernel PCA; mỗi điểm là một lần chạy với seed 0.</figcaption></figure>
+<figure id="fig:kpcagamma"><img src="figures/clustering/cluster_kernel_pca_gamma.png" style="width:42%"><figcaption>Ảnh hưởng của γ (nhân với median heuristic) lên phân cụm K-Means trên Kernel PCA; mỗi điểm là một lần chạy với seed 0.</figcaption></figure>
 
 Về độ nhạy theo $\gamma$ (@fig:kpcagamma): ARI của K-Means khoảng 0,38 ở 0,25 lần giá trị median heuristic, 0,445 ở 1 lần, khoảng 0,48 ở 2 lần, rồi tụt xuống khoảng 0,35 ở 4 lần (giá trị đọc từ hình). Về lý thuyết, khi $\gamma$ rất nhỏ, nhân RBF xấp xỉ nhân tuyến tính nên kết quả gần PCA thường; khi $\gamma$ quá lớn, ma trận nhân gần với ma trận đơn vị (mỗi ảnh chỉ giống chính nó) nên các thành phần mất cấu trúc. Vì chọn $\gamma$ theo ARI là dùng nhãn, báo cáo lấy kết quả ở median heuristic (không dùng nhãn) làm kết quả chính, còn đường cong chỉ dùng để xem độ nhạy.
 
