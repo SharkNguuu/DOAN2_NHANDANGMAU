@@ -95,5 +95,8 @@ Hướng dẫn chi tiết từng người: [docs/giao_viec/](docs/giao_viec/).
 ## Khai báo sử dụng AI
 Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Phần TV3: Claude hỗ trợ cài đặt `src/clustering.py`, `src/kernel_pca.py`,
 soạn `notebooks/kmeans_gmm.ipynb` và bản nháp báo cáo mục 4, 5.4, 6.3; thành viên TV3 chạy kiểm thử
-(`tests/test_clustering.py`, `tests/test_kernel_pca.py`) và chịu trách nhiệm phần này. Khai báo của TV1 và TV2 do từng người bổ sung.
+(`tests/test_clustering.py`, `tests/test_kernel_pca.py`) và chịu trách nhiệm phần này.
+Phần TV1: thành viên TV1 phụ trách dữ liệu, tiền xử lý, LBP và demo, thu thập ảnh webcam cùng nhóm, chạy thử và chịu
+trách nhiệm phần này; Claude hỗ trợ viết mã, kiểm thử và soạn bản nháp notebook, báo cáo, slide.
+Khai báo của TV2 do Tuấn bổ sung.
 Nhóm chịu trách nhiệm toàn bộ mã nguồn nộp.
