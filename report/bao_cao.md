@@ -117,6 +117,7 @@ Mã nguồn chia theo từng bước (@tab:modules). Ảnh luôn là mảng `(N,
 | `lbp.py`, `pca_lda.py` | LBP bốn biến thể và LBP tròn; PCA, LDA |
 | `classifiers.py`, `pipelines.py` | khoảng cách, k-NN, Softmax; ghép luồng và kiểm định chéo |
 | `clustering.py` | K-Means, GMM, silhouette, RI, ARI, purity |
+| `kernel_pca.py` | Kernel PCA với nhân tuyến tính, đa thức và RBF |
 
 Ba nguyên tắc được giữ trong toàn bộ thí nghiệm:
 
@@ -212,7 +213,7 @@ $$
 
 Trước khi lấy hàm mũ, score lớn nhất mỗi hàng được trừ đi để tránh tràn số. Đặc trưng được chuẩn hoá z-score bằng thống kê của tập huấn luyện. Gradient được kiểm tra bằng sai phân hữu hạn.
 
-## 5.4 K-Means, GMM và các độ đo phân cụm
+## 5.4 K-Means, GMM, Kernel PCA và các độ đo phân cụm
 
 **K-Means** cực tiểu hoá $J = \sum_i \lVert x_i - \mu_{c(i)} \rVert^2$ bằng cách lặp hai bước gán nhãn và cập nhật tâm. Thuật toán chỉ hội tụ tới cực tiểu địa phương nên được khởi tạo bằng k-means++ (tâm sau chọn với xác suất tỉ lệ bình phương khoảng cách tới tâm gần nhất), chạy 10 lần và giữ lần có $J$ nhỏ nhất. Cụm rỗng nhận điểm xa tâm của nó nhất làm tâm mới.
 
@@ -223,6 +224,8 @@ r_{ij} = \frac{\pi_j \mathcal{N}(x_i\mid\mu_j,\sigma_j^2)}{\sum_l \pi_l \mathcal
 $$
 
 với $N_j = \sum_i r_{ij}$. Bước E tính trong miền log bằng log-sum-exp để tránh underflow. Hiệp phương sai chéo được chọn vì ma trận đầy đủ suy biến khi số ảnh nhỏ hơn số chiều; $\varepsilon$ bằng $10^{-3}$ lần phương sai trung bình của đặc trưng. GMM khởi tạo từ nhãn K-Means.
+
+**Kernel PCA** [@scholkopf] là PCA tuyến tính trong một không gian đặc trưng ngầm định, chỉ cần ma trận nhân $K_{ij}=k(x_i,x_j)$. Đồ án dùng nhân RBF $k(x,y)=e^{-\gamma\lVert x-y\rVert^2}$. Sau khi căn giữa $K_c=K-1_NK-K1_N+1_NK1_N$, thuật toán giải $K_c a=\lambda a$, giữ 50 vector riêng lớn nhất và chuẩn hoá $a/\sqrt{\lambda}$; ảnh mới được chiếu bằng $z=K_c(x,X)\,a/\sqrt{\lambda}$, trong đó $K_c(x,X)$ căn giữa theo thống kê của tập huấn luyện. Tham số $\gamma$ đặt bằng nghịch đảo trung vị bình phương khoảng cách giữa các cặp ảnh (median heuristic, không dùng nhãn), được 0,00261 trên Olivetti. Cài đặt tự viết bằng NumPy và được đối chiếu với scikit-learn cho cả ba nhân (tuyến tính, đa thức, RBF) trong `tests/test_kernel_pca.py`.
 
 **Độ đo.** Với $n_{ij}$ là số ảnh của người $i$ nằm trong cụm $j$, $a_i$ và $b_j$ là tổng hàng và tổng cột:
 
@@ -359,6 +362,23 @@ LBP gần như không bị ảnh hưởng trên Olivetti: vùng bị che chỉ l
 - **GMM trùng K-Means ở hàng nghìn chiều.** Với Pixel và LBP, mọi ảnh đều có xác suất thuộc một cụm trên 0,99, nên EM khởi tạo từ K-Means chỉ đổi nhãn 0,7% và 0% số ảnh. Ở 50 chiều, GMM đổi 4,5% (PCA) và 2,0% (LBP + PCA), và ARI nhỉnh hơn 0,02–0,03, cùng cỡ với độ lệch chuẩn.
 - **RI gây hiểu nhầm**: mọi cấu hình đều trên 0,96 trong khi ARI trải từ 0,38 đến 0,91.
 
+<table-caption id="tab:kpca">Kernel PCA (RBF, 50 chiều) so với PCA tuyến tính và Pixel, $k=40$.</table-caption>
+
+| Đặc trưng | Phương pháp | ARI | Purity |
+| --- | --- | --- | --- |
+| Kernel PCA (RBF, 50) | K-Means | 0,445 ± 0,008 | 0,640 ± 0,002 |
+| | GMM | 0,462 ± 0,009 | 0,649 ± 0,011 |
+| PCA (50) | K-Means | 0,412 ± 0,010 | 0,626 ± 0,010 |
+| | GMM | 0,440 ± 0,019 | 0,638 ± 0,015 |
+| Pixel (4096) | K-Means | 0,383 ± 0,037 | 0,609 ± 0,031 |
+| | GMM | 0,384 ± 0,036 | 0,609 ± 0,031 |
+
+Kernel PCA với nhân RBF phân cụm tốt hơn PCA tuyến tính cùng số chiều: ARI 0,445 so với 0,412 với K-Means và 0,462 so với 0,440 với GMM, purity tăng khoảng 0,01. Cải thiện nhỏ nhưng nhất quán ở cả hai phương pháp và cả hai độ đo; riêng với GMM, chênh lệch ARI 0,022 chỉ xấp xỉ một độ lệch chuẩn kết hợp giữa hai cấu hình ($\sqrt{0,009^2+0,019^2}\approx0,021$), nên mức tăng này cần được diễn giải thận trọng. Kernel PCA cao hơn Pixel khoảng 0,06–0,08 ARI, nhưng vẫn thấp hơn LBP (0,575) và LBP + PCA (0,62–0,64). Có thể hiểu là phi tuyến hoá các pixel thô chưa khắc phục được điểm yếu của pixel (nhạy với ánh sáng và độ lệch vị trí); đây là giả thuyết, chưa kiểm chứng riêng.
+
+<figure id="fig:kpcagamma"><img src="figures/clustering/cluster_kernel_pca_gamma.png" style="width:42%"><figcaption>Ảnh hưởng của $\gamma$ (nhân với median heuristic) lên phân cụm K-Means trên Kernel PCA; mỗi điểm là một lần chạy với seed 0.</figcaption></figure>
+
+Về độ nhạy theo $\gamma$ (@fig:kpcagamma): ARI của K-Means khoảng 0,38 ở 0,25 lần giá trị median heuristic, 0,445 ở 1 lần, khoảng 0,48 ở 2 lần, rồi tụt xuống khoảng 0,35 ở 4 lần (giá trị đọc từ hình). Về lý thuyết, khi $\gamma$ rất nhỏ, nhân RBF xấp xỉ nhân tuyến tính nên kết quả gần PCA thường; khi $\gamma$ quá lớn, ma trận nhân gần với ma trận đơn vị (mỗi ảnh chỉ giống chính nó) nên các thành phần mất cấu trúc. Vì chọn $\gamma$ theo ARI là dùng nhãn, báo cáo lấy kết quả ở median heuristic (không dùng nhãn) làm kết quả chính, còn đường cong chỉ dùng để xem độ nhạy.
+
 <figure id="fig:tsne"><img src="figures/clustering/tsne_grid.png" style="width:100%"><figcaption>t-SNE của năm không gian đặc trưng: hàng trên tô theo người thật, hàng dưới theo cụm K-Means. t-SNE [@tsne] chỉ dùng để vẽ.</figcaption></figure>
 
 @fig:tsne khớp với bảng: ở Pixel và PCA, ảnh của nhiều người chồng lấn ở vùng giữa; ở LBP + PCA các nhóm gọn hơn; ở LDA* các nhóm tách hẳn. Xem từng cụm K-Means trên PCA (@fig:reps), 20/40 cụm chỉ chứa ảnh của một người nhưng thường nhỏ (4–10 ảnh), trong khi các cụm lớn nhất (16–23 ảnh) gom nhiều người với purity chỉ 0,19–0,47. Nói cách khác, lỗi gồm cả hai loại: một người bị tách thành nhiều cụm, và nhiều người bị gộp vào một cụm.
@@ -461,7 +481,7 @@ Nhóm có dùng trợ lý AI trong đồ án, ở các việc sau:
 
 - **Khung chung và phần của Thông:** Claude hỗ trợ dựng khung mã, cài đặt và kiểm thử tiền xử lý, LBP, che khuất và demo webcam, soạn bản nháp báo cáo.
 - **Phần của Tuấn:** AI hỗ trợ diễn giải công thức PCA, LDA và Softmax, đề xuất kiểm tra biên và gradient, xây dựng pipeline thí nghiệm, soạn bản nháp báo cáo và slide.
-- **Phần của Thiên:** Claude hỗ trợ cài đặt `src/clustering.py`, soạn notebook phân cụm và bản nháp báo cáo.
+- **Phần của Thiên:** Claude hỗ trợ cài đặt `src/clustering.py` và `src/kernel_pca.py`, soạn notebook phân cụm và bản nháp báo cáo, slide.
 - **Bản báo cáo này:** Claude hỗ trợ rà soát chéo mã nguồn giữa các thành viên, ghép và biên tập ba phần, soạn bản nháp mục 1, 7 và 8.
 
 Mọi số liệu trong báo cáo được sinh từ mã chạy thật trên dữ liệu nêu ở mục 3. Nhóm đã kiểm tra và chịu trách nhiệm về toàn bộ mã nguồn và nội dung nộp.
@@ -494,5 +514,6 @@ Mã nguồn: https://github.com/SharkNguuu/DOAN2_NHANDANGMAU
 - viola: P. Viola, M. Jones. Rapid object detection using a boosted cascade of simple features. *CVPR*, vol. 1, pp. 511–518, 2001.
 - bishop: C. M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006.
 - tsne: L. van der Maaten, G. Hinton. Visualizing data using t-SNE. *JMLR*, 9:2579–2605, 2008.
+- scholkopf: B. Schölkopf, A. Smola, K.-R. Müller. Nonlinear component analysis as a kernel eigenvalue problem. *Neural Computation*, 10(5):1299–1319, 1998.
 
 </references>
