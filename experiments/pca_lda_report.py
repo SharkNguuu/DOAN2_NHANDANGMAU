@@ -347,9 +347,9 @@ def main() -> None:
     max_identity_error = max(row["absolute_error"] for row in reconstruction_rows
                              if row["kind"] == "reconstruction")
     print(f"Best CV: {best_key}; max reconstruction identity error={max_identity_error:.3e}")
-    print(f"Figures: {FIG_DIR}")
-    print(f"Tables: {TABLE_DIR}")
-    print(f"Held-out clustering embeddings: {OUTPUT_DIR / 'clustering_embeddings_test.npz'}")
+    print(f"Figures: {FIG_DIR.relative_to(ROOT)}")
+    print(f"Tables: {TABLE_DIR.relative_to(ROOT)}")
+    print(f"Held-out clustering embeddings: {(OUTPUT_DIR / 'clustering_embeddings_test.npz').relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
