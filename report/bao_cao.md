@@ -5,9 +5,9 @@
 <p class="sub">Xây dựng hệ thống nhận dạng và nhóm khuôn mặt bằng LBP, PCA, LDA, K‑Means và GMM</p>
 <table class="team">
 <tr><th>Thành viên</th><th>MSSV</th></tr>
-<tr><td>Trần Ngọc Thông</td><td><mark>[MSSV]</mark></td></tr>
-<tr><td>Đồng Thanh Tuấn</td><td><mark>[MSSV]</mark></td></tr>
-<tr><td>Lương Trọng Thiên</td><td><mark>[MSSV]</mark></td></tr>
+<tr><td>Trần Ngọc Thông</td><td>24110249</td></tr>
+<tr><td>Đồng Thanh Tuấn</td><td>24110270</td></tr>
+<tr><td>Lương Trọng Thiên</td><td>24110243</td></tr>
 </table>
 <p class="date">Tháng 12 năm 2026</p>
 </section>
