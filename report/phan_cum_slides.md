@@ -54,6 +54,15 @@
 
 **Hình:** `figures/clustering/cluster_dim_pca.png`, `figures/clustering/cluster_dim_lda.png`, `figures/clustering/cluster_elbow.png`, `figures/clustering/cluster_silhouette_k.png`.
 
+## Slide 7 — Kernel PCA (điểm cộng)
+
+- Tự cài Kernel PCA bằng NumPy: ma trận nhân → căn giữa → `eigh` → chiếu mẫu mới; đối chiếu scikit-learn cho ba nhân (tuyến tính, đa thức, RBF) trong `tests/test_kernel_pca.py`.
+- Nhân RBF `k(x, y) = exp(−γ‖x − y‖²)` với γ = 1 / trung vị bình phương khoảng cách giữa các cặp ảnh = `0,00261` (không dùng nhãn).
+- 50 chiều: ARI `0,445` (K-Means) và `0,462` (GMM), cao hơn PCA tuyến tính cùng số chiều (`0,412` và `0,440`) và Pixel (`0,383`); purity `0,640` và `0,649`. Cải thiện nhỏ nhưng nhất quán, vẫn thấp hơn LBP (`0,575`).
+- Độ nhạy theo γ (K-Means, một lần chạy mỗi điểm): ARI khoảng `0,38` ở 0,25×, `0,445` ở 1×, khoảng `0,48` ở 2×, rồi tụt xuống khoảng `0,35` ở 4×. γ nhỏ làm nhân gần tuyến tính, γ lớn làm ma trận nhân gần ma trận đơn vị.
+
+**Hình:** `figures/clustering/cluster_kernel_pca_gamma.png`. Nếu thiếu thời gian, đặt slide này làm slide dự phòng.
+
 ## Khai báo hỗ trợ AI
 
-AI (Claude) hỗ trợ cài đặt K-Means, GMM và các độ đo, soạn notebook phân cụm và bản nháp báo cáo, slide. Số liệu trên được chạy thật trên Olivetti; thành viên TV3 chạy kiểm thử, kiểm tra lại số liệu và chịu trách nhiệm phần này.
+AI (Claude) hỗ trợ cài đặt K-Means, GMM, các độ đo và Kernel PCA, soạn notebook phân cụm và bản nháp báo cáo, slide. Số liệu trên được chạy thật trên Olivetti; thành viên TV3 chạy kiểm thử, kiểm tra lại số liệu và chịu trách nhiệm phần này.
