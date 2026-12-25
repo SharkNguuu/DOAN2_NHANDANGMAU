@@ -12,12 +12,19 @@
 
 ## Slide 2 — Kết quả phân cụm trên toàn bộ ảnh
 
+| Đặc trưng | ARI K-Means | ARI GMM | Purity GMM |
+| --- | --- | --- | --- |
+| Pixel (4096) | 0,383 | 0,384 | 0,609 |
+| PCA (50) | 0,412 | 0,440 | 0,638 |
+| LBP (2891) | 0,575 | 0,575 | 0,736 |
+| LBP + PCA (50) | 0,622 | **0,639** | **0,767** |
+| LDA* (39) | 0,913 | 0,913 | 0,944 |
+
 - Không dùng nhãn, tốt nhất: LBP + PCA + GMM, ARI `0,639 ± 0,014`, purity `0,767`.
-- LBP: ARI `0,575`, purity `0,736`; PCA (GMM): `0,440` và `0,638`; Pixel: `0,383` và `0,609`.
 - LDA* đạt ARI `0,913` nhưng học bằng nhãn của chính tập đang phân cụm, nên không so sánh được với các hàng khác.
 - GMM trùng K-Means ở 4096 và 2891 chiều (mọi ảnh có responsibility > 0,99); ở 50 chiều GMM nhỉnh hơn 0,02–0,03, cùng cỡ độ lệch chuẩn.
 
-**Hình:** bảng "Phân cụm 400 ảnh Olivetti" ở mục 6.4 của báo cáo hoặc biểu đồ cột ARI theo đặc trưng.
+Số đầy đủ kèm độ lệch chuẩn: bảng "Phân cụm 400 ảnh Olivetti" ở mục 6.4 của báo cáo.
 
 ## Slide 3 — Cụm trông như thế nào
 
@@ -29,12 +36,18 @@
 
 ## Slide 4 — LDA và rò rỉ nhãn (điểm nhấn)
 
-- LDA học bằng nhãn; phân cụm trên chính tập đã dùng để học là rò rỉ nhãn. Kiểm tra công bằng: học trên 30 người, phân cụm 10 người chưa từng thấy (k = 10).
-- ARI / purity (K-Means): LDA `0,790 / 0,890`; LBP `0,662 / 0,788`; PCA `0,434 / 0,652`; LBP + PCA `0,384 / 0,592`.
-- LBP + PCA đảo từ hạng nhất xuống hạng cuối: giả thuyết là PCA học trên người cũ (chưa kiểm chứng riêng).
-- Bài học: LDA với PCA đứng trước quá nhiều chiều (N − C = 280) làm S_W gần suy biến và cho ARI = 1,000 ảo; dùng PCA 50 chiều. Cùng nguyên nhân với kết quả 1-NN 96,8% → 52,0% ở phần PCA/LDA.
+| 10 người mới, K-Means | ARI | Purity |
+| --- | --- | --- |
+| LDA (PCA 50) | **0,790** | **0,890** |
+| LBP | 0,662 | 0,788 |
+| PCA | 0,434 | 0,652 |
+| LBP + PCA | 0,384 | 0,592 |
 
-**Hình:** bảng "Phân cụm 10 người mới" ở mục 6.4 và `figures/clustering/cluster_dim_lda.png`.
+- LDA học bằng nhãn; phân cụm trên chính tập đã dùng để học là rò rỉ nhãn. Kiểm tra công bằng: học trên 30 người, phân cụm 10 người chưa từng thấy (k = 10).
+- LBP + PCA đảo từ hạng nhất xuống hạng cuối: giả thuyết là PCA học trên người cũ (chưa kiểm chứng riêng).
+- Bài học: LDA với PCA đứng trước quá nhiều chiều (N − C = 360, vì học trên cả 400 ảnh) làm S_W gần suy biến và cho ARI = 1,000 ảo; dùng PCA 50 chiều. Cùng nguyên nhân với kết quả 1-NN 96,8% → 52,0% ở phần PCA/LDA.
+
+**Hình:** `figures/clustering/cluster_dim_lda.png`.
 
 ## Slide 5 — Số chiều, số cụm và kết luận
 

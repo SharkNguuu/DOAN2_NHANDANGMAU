@@ -1,7 +1,7 @@
 """Dựng một file trình chiếu .pptx từ các file slide Markdown của cả nhóm.
 
 Chạy (trong thư mục gốc của repo, đã bật .venv):
-    pip install python-pptx pillow
+    pip install -r requirements.txt
     python report/build_slides.py
     python report/build_slides.py --out report/slides_chung.pptx --order lbp_slides.md pca_lda_slides.md phan_cum_slides.md
 
@@ -11,7 +11,10 @@ Chạy (trong thư mục gốc của repo, đã bật .venv):
     - gạch đầu dòng (hỗ trợ **đậm** và `mã`)
     **Hình:** `figures/xxx/yyy.png`, `figures/...`   (đường dẫn hình trong dấu `...`, tính từ thư mục report/)
     **Hình gợi ý:** ...                              (không có đường dẫn ảnh: chỉ đưa vào ghi chú người nói)
-    ## Khai báo hỗ trợ AI                            (được gom vào một slide cuối)
+    | bảng | Markdown |                              (vẽ thành bảng thật trên slide)
+    ## Khai báo hỗ trợ AI                            (được gom vào một slide cuối; nhận cả dòng "**Khai báo AI ...:** ...")
+    ## Câu hỏi có thể bị hỏi                         (để tự ôn, không đưa vào file trình chiếu)
+Ghi chú thời lượng trong tiêu đề như "(khoảng 40 giây)", "(điểm nhấn)" được chuyển xuống ghi chú người nói.
 Slide có chữ "dự phòng" trong tiêu đề được đặt sau slide kết thúc.
 """
 from __future__ import annotations
@@ -39,6 +42,7 @@ COVER_TITLE = "Nhận dạng khuôn mặt kết hợp trích đặc trưng, gi�
 COVER_SUB = "LBP · PCA · LDA · K-Means · GMM"
 COVER_COURSE = "Môn Nhận dạng · Đồ án 2 (cuối kỳ) · ĐH Khoa học Tự nhiên, ĐHQG-HCM"
 COVER_MEMBERS = ["Trần Ngọc Thông", "Đồng Thanh Tuấn", "Lương Trọng Thiên"]
+AUTHORS = {"lbp_slides": COVER_MEMBERS[0], "pca_lda_slides": COVER_MEMBERS[1], "phan_cum_slides": COVER_MEMBERS[2]}
 
 NAVY = RGBColor(0x1F, 0x2A, 0x44)
 ACCENT = RGBColor(0x2E, 0x75, 0xB6)
@@ -59,12 +63,19 @@ class Slide:
         self.bullets: list[str] = []
         self.images: list[Path] = []
         self.notes: list[str] = []
+        self.table: list[list[str]] = []
+
+
+def _split_timing(title: str) -> tuple[str, str]:
+    """Tách ghi chú trong ngoặc ở cuối (thời lượng, "điểm nhấn") khỏi tiêu đề."""
+    m = re.search(r"\s*\(([^()]*(?:giây|phút|điểm nhấn)[^()]*)\)\s*$", title)
+    return (title[:m.start()], m.group(1)) if m else (title, "")
 
 
 def parse_file(path: Path):
-    """Trả về (nhãn phần, nhãn TV, danh sách Slide, khai báo AI hoặc None)."""
+    """Trả về (nhãn phần, danh sách Slide, khai báo AI hoặc None)."""
     text = path.read_text(encoding="utf-8")
-    tag, tv = path.stem, ""
+    tag = path.stem
     slides: list[Slide] = []
     ai_lines: list[str] = []
     cur: Slide | None = None
@@ -72,9 +83,8 @@ def parse_file(path: Path):
     for raw in text.splitlines():
         line = raw.rstrip()
         if line.startswith("# ") and not line.startswith("## "):
-            tag = re.sub(r"^Slide\s+", "", line[2:].strip())
-            m = re.search(r"TV\d", tag)
-            tv = m.group(0) if m else ""
+            tag = re.sub(r"^Slide\s+(TV\d\s*[—–-]\s*)?", "", _split_timing(line[2:].strip())[0])
+            tag = re.sub(r"\s*[—–-]\s*phần \S+$", "", tag)
             continue
         if line.startswith("## "):
             title = line[3:].strip()
@@ -82,8 +92,13 @@ def parse_file(path: Path):
                 in_ai, cur = True, None
                 continue
             in_ai = False
-            title = re.sub(r"^Slide\s*\d+\s*[—–:\-]\s*", "", title)
+            if re.match(r"câu hỏi có thể", title, re.I):
+                cur = None
+                continue
+            title, timing = _split_timing(re.sub(r"^Slide\s*\d+\s*[—–:\-]\s*", "", title))
             cur = Slide(title, tag)
+            if timing:
+                cur.notes.append(f"[{timing}]")
             slides.append(cur)
             continue
         if not line.strip():
@@ -91,7 +106,16 @@ def parse_file(path: Path):
         if in_ai:
             ai_lines.append(line.strip())
             continue
+        m = re.match(r"\*\*Khai báo AI[^*]*\*\*:?\s*(.+)", line.strip(), re.I)
+        if m:
+            ai_lines.append(m.group(1))
+            continue
         if cur is None:
+            continue
+        if line.lstrip().startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if not all(re.fullmatch(r":?-+:?", c) for c in cells):          # bỏ dòng kẻ | --- |
+                cur.table.append(cells)
             continue
         if line.lstrip().startswith("**Hình"):
             paths = re.findall(r"`([^`]+\.(?:png|jpg|jpeg))`", line, flags=re.I)
@@ -107,7 +131,7 @@ def parse_file(path: Path):
             cur.bullets[-1] += " " + line.strip()           # dòng nối tiếp của gạch đầu dòng
         else:
             cur.notes.append(line.strip())
-    return tag, tv, slides, " ".join(ai_lines) if ai_lines else None
+    return tag, slides, " ".join(ai_lines) if ai_lines else None
 
 
 # --------------------------------------------------------------------------- vẽ
@@ -194,6 +218,31 @@ def _add_images(slide, images: list[Path], x, y, w, h, cols: int):
         pic._element.nvPicPr.cNvPr.set("descr", path.stem.replace("_", " "))
 
 
+ROW_H = 0.42
+
+
+def _add_table(slide, rows: list[list[str]], x, y, w) -> float:
+    """Vẽ bảng, trả về chiều cao (inch). Cột đầu rộng hơn và căn trái, các cột số căn giữa."""
+    ncol = len(rows[0])
+    h = ROW_H * len(rows)
+    table = slide.shapes.add_table(len(rows), ncol, Inches(x), Inches(y), Inches(w), Inches(h)).table
+    first = w * 1.6 / (ncol + 0.6)
+    for c in range(ncol):
+        table.columns[c].width = Inches(first if c == 0 else (w - first) / (ncol - 1))
+    for r, row in enumerate(rows):
+        table.rows[r].height = Inches(ROW_H)
+        for c in range(ncol):
+            cell = table.cell(r, c)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.margin_top = cell.margin_bottom = Inches(0.03)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = NAVY if r == 0 else RGBColor(0xF3, 0xF6, 0xFA) if r % 2 else RGBColor(0xFF, 0xFF, 0xFF)
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER
+            _runs(p, row[c] if c < len(row) else "", 16, RGBColor(0xFF, 0xFF, 0xFF) if r == 0 else TEXT, bold_all=r == 0)
+    return h
+
+
 def _frame(prs, slide, title: str, tag: str, number: str | None):
     t = slide.shapes.title
     t.left, t.top, t.width, t.height = Inches(MARGIN + 0.2), Inches(0.4), Inches(SLIDE_W - 2 * MARGIN - 0.2), Inches(0.9)
@@ -257,7 +306,14 @@ def build_content_slide(prs, s: Slide, number: str):
             print(f"[!] Không thấy hình {p} (slide '{s.title}')", file=sys.stderr)
     top, bottom = 1.55, SLIDE_H - 0.7
     full_w = SLIDE_W - 2 * MARGIN
-    if not existing:
+    if s.table:                                           # chữ bên trái; bảng rồi tới hình bên phải
+        text_w = 5.4
+        rx, rw = MARGIN + text_w + 0.3, full_w - text_w - 0.3
+        _add_text(slide, s.bullets, MARGIN, top, text_w, bottom - top)
+        y = top + _add_table(slide, s.table, rx, top, rw) + 0.2
+        if existing:
+            _add_images(slide, existing, rx, y, rw, bottom - y, cols=1 if len(existing) == 1 else 2)
+    elif not existing:
         _add_text(slide, s.bullets, MARGIN, top, full_w, bottom - top)
     else:
         aspects = [_aspect(p) for p in existing]
@@ -336,11 +392,11 @@ def main():
         path = Path(name) if Path(name).is_absolute() else REPORT_DIR / name
         if not path.exists():
             raise SystemExit(f"Không thấy file {path}")
-        tag, tv, slides, ai_text = parse_file(path)
+        tag, slides, ai_text = parse_file(path)
         for s in slides:
             (backup if re.search(r"dự phòng", s.title, re.I) else main_slides).append(s)
         if ai_text:
-            ai.append((tv or tag, ai_text))
+            ai.append((AUTHORS.get(path.stem, tag), ai_text))
 
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(SLIDE_H)
