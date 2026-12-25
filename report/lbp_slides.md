@@ -50,7 +50,7 @@ Năm slide, nói khoảng 3–3,5 phút, còn lại khoảng 1,5 phút chiếu d
 - LBP: vùng che chỉ làm hỏng vài ô
 - PCA, LDA: vùng che làm lệch mọi toạ độ
 
-**Hình:** `figures/lbp/occlusion_examples.png` (đặt cạnh bảng). Có thể thay bảng bằng `figures/lbp/occlusion.png`.
+**Hình:** `figures/lbp/occlusion_examples.png` (đặt dưới bảng).
 
 **Nói:** Đây là kết quả em thấy đáng chú ý nhất. Trên ảnh sạch, các đặc trưng chênh nhau không nhiều. Nhưng khi thử với ảnh bị che bằng khẩu trang giả lập, LBP vẫn được 98%, còn PCA và LDA rơi xuống dưới 40%. Lý do là LBP tính riêng từng ô, nên vùng bị che chỉ làm hỏng vài ô. Với PCA và LDA, mỗi toạ độ là tổ hợp của mọi điểm ảnh, nên che một vùng lớn là lệch hết. Trên LFW cũng vậy: LBP đạt 64,4%, LDA 46,8%, trong khi đoán ngẫu nhiên chỉ được 1,6%.
 

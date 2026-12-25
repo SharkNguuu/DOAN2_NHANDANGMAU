@@ -31,6 +31,7 @@ Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải 
 python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
 jupyter notebook notebooks/main.ipynb          # notebook nộp: tái tạo các kết quả chính của báo cáo
 python report/build_pdf.py         # dựng report/bao_cao.pdf từ report/bao_cao.md (cần Chrome hoặc Edge, có mạng)
+python report/build_slides.py      # dựng report/slides_chung.pptx từ ba file *_slides.md
 jupyter notebook notebooks/kmeans_gmm.ipynb    # chỉ phần phân cụm (TV3); hình và bảng lưu vào outputs/
 python demo/webcam_demo.py --capture <ten>        # chụp ảnh cho một người vào data/raw/custom/
 python demo/webcam_demo.py --strangers 10         # demo webcam (nâng cao), Q thoát
@@ -98,5 +99,7 @@ soạn `notebooks/kmeans_gmm.ipynb` và bản nháp báo cáo mục 4, 5.4, 6.3;
 (`tests/test_clustering.py`, `tests/test_kernel_pca.py`) và chịu trách nhiệm phần này.
 Phần TV1: thành viên TV1 phụ trách dữ liệu, tiền xử lý, LBP và demo, thu thập ảnh webcam cùng nhóm, chạy thử và chịu
 trách nhiệm phần này; Claude hỗ trợ viết mã, kiểm thử và soạn bản nháp notebook, báo cáo, slide.
-Khai báo của TV2 do Tuấn bổ sung.
+Phần TV2: AI hỗ trợ hiện thực hóa và rà soát `src/pca_lda.py`, `src/classifiers.py`, `src/pipelines.py`; xây dựng thí nghiệm,
+kiểm tra rò rỉ dữ liệu/gradient và đối chiếu với scikit-learn; soạn bản nháp báo cáo nhận dạng và slide. Tuấn chạy lại,
+rà soát số liệu trên Olivetti và chịu trách nhiệm nội dung phần này.
 Nhóm chịu trách nhiệm toàn bộ mã nguồn nộp.

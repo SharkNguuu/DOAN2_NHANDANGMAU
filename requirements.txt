@@ -8,3 +8,4 @@ scikit-learn>=1.3         # CHI de doi chieu ket qua va tai Olivetti, khong dung
 pandas                    # hien thi bang ket qua trong notebook
 jupyter
 pytest
+python-pptx               # dung report/slides_chung.pptx (report/build_slides.py)
