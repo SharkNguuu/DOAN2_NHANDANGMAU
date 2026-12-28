@@ -477,9 +477,9 @@ Hai hướng phát triển tiếp theo có giá trị nhất là so sánh với 
 
 | Thành viên | Công việc | Đóng góp |
 | --- | --- | --- |
-| Trần Ngọc Thông | Dữ liệu, tiền xử lý, căn chỉnh, LBP, thí nghiệm LFW và che khuất, demo webcam, ghép báo cáo | <mark>[__%]</mark> |
-| Đồng Thanh Tuấn | PCA, LDA, k-NN, Softmax, thí nghiệm nhận dạng có giám sát, khảo sát số chiều và siêu tham số | <mark>[__%]</mark> |
-| Lương Trọng Thiên | K-Means, GMM, độ đo phân cụm, t-SNE, thí nghiệm phân cụm, ghép notebook, slide | <mark>[__%]</mark> |
+| Trần Ngọc Thông | Dữ liệu, tiền xử lý, căn chỉnh, LBP, thí nghiệm LFW và che khuất, demo webcam, ghép báo cáo | 35% |
+| Đồng Thanh Tuấn | PCA, LDA, k-NN, Softmax, thí nghiệm nhận dạng có giám sát, khảo sát số chiều và siêu tham số | 35% |
+| Lương Trọng Thiên | K-Means, GMM, Kernel PCA, độ đo phân cụm, t-SNE, thí nghiệm phân cụm, ghép notebook, slide | 30% |
 
 # Khai báo sử dụng AI
 
