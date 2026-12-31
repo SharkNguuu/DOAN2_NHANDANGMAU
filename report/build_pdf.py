@@ -17,6 +17,9 @@ from pathlib import Path
 import mistune
 
 HERE = Path(__file__).resolve().parent
+for _stream in (sys.stdout, sys.stderr):  # console Windows (cp1252) không in được tiếng Việt
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
 
 CSS = """

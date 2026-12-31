@@ -91,18 +91,21 @@ class KMeans:
         for n_iter in range(1, self.max_iter + 1):
             d2 = _sq_dists(X, centers)
             labels = d2.argmin(1)                       # bước gán
-            if prev_labels is not None and np.array_equal(labels, prev_labels):
+            has_empty = len(np.unique(labels)) < k
+            if not has_empty and prev_labels is not None and np.array_equal(labels, prev_labels):
                 break                                   # nhãn không đổi -> đã hội tụ hoàn toàn
             prev_labels = labels.copy()
             new_centers = centers.copy()
+            to_center = d2[np.arange(len(X)), labels]   # khoảng cách mỗi điểm tới tâm của nó
             for j in range(k):                          # bước cập nhật: tâm = trung bình cụm
                 members = labels == j
                 if members.any():
                     new_centers[j] = X[members].mean(0)
                 else:                                   # cụm rỗng: lấy điểm xa tâm hiện tại nhất làm tâm mới
-                    far = d2[np.arange(len(X)), labels].argmax()
+                    far = to_center.argmax()
                     new_centers[j] = X[far]
                     labels[far] = j
+                    to_center[far] = -1.0               # nhiều cụm rỗng cùng lúc: mỗi cụm một điểm khác nhau
             shift = ((new_centers - centers) ** 2).sum()
             centers = new_centers
             if shift <= tol_abs:

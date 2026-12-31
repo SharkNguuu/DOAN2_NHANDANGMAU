@@ -159,7 +159,7 @@ class LDA:
             if not 1 <= n_components <= max_components:
                 raise ValueError(f"n_components phải trong [1, {max_components}]")
         else:
-            raise TypeError("n_components de LDA phải là số nguyên hoặc None")
+            raise TypeError("n_components của LDA phải là số nguyên hoặc None")
 
         self.mean_ = X.mean(axis=0)
         X_centered = X - self.mean_

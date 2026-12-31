@@ -190,8 +190,6 @@ Bảng đối chiếu được sinh trực tiếp từ script: [sklearn comparis
 
 Phép đối chiếu bộ phân lớp dùng cùng split phân tầng seed 0 và PCA 10 chiều. Với k=3, có 18/80 trường hợp hòa phiếu; cả 14 dự đoán khác nhau giữa hai cài đặt đều nằm trong nhóm hòa, không có khác biệt ngoài hòa phiếu. Bản cài đặt này phá hòa bằng tổng khoảng cách nhỏ nhất; sklearn chọn theo thứ tự lớp nhỏ nhất. Với k=1, dự đoán trùng 100%. Softmax dùng `lr=0.5`, 1000 vòng lặp trong phép đối chiếu; sklearn LogisticRegression dùng đặc trưng được z-score trên train và `C=1/(N_train·l2)`. Hai mô hình đạt cùng accuracy trên holdout.
 
-Ảnh kết quả bạn gửi có thêm holdout PCA→LDA→1-NN: PCA trước LDA 60/100/150/200/280 chiều lần lượt đạt 0.9625/0.9875/0.9875/0.9625/0.7375; sklearn LDA + 1-NN trên holdout đó đạt 0.725 so với 0.7375 ở chiều 280. Đây là kết quả holdout được cung cấp riêng, không gộp vào bảng 5-fold bên trên. Sweep 5-fold trên Olivetti cho các giá trị tương ứng là 0.9650/0.9675/0.9625/0.9575/0.5200.
-
 ### Rà soát rò rỉ và kết quả cao
 
 Accuracy tốt nhất 99.75% cao nhưng dưới ngưỡng 99.9%. Pipeline tạo transformer mới trên mỗi fold; test bổ sung xác nhận transformer nhận đúng 64/80 mẫu train trong từng fold của fixture. LBP không học thống kê từ toàn tập; extractor biến đổi từng ảnh độc lập. Confusion matrix tổng có 400 dự đoán, tương ứng mọi ảnh xuất hiện đúng một lần ở test. Vì vậy kết quả không xuất phát từ việc PCA/LDA fit trên toàn bộ dữ liệu.
@@ -200,17 +198,17 @@ Accuracy tốt nhất 99.75% cao nhưng dưới ngưỡng 99.9%. Pipeline tạo 
 
 ## 6.2 Khảo sát số chiều và siêu tham số
 
-Trong PCA, 5→50 chiều làm accuracy k-NN tăng từ 0.6300 lên 0.9175, sau đó gần bão hòa: 100 chiều đạt 0.9200 và 200 chiều vẫn 0.9200. Softmax đạt 0.9575 ở 50, 100 và 150 chiều; 200 chiều giảm nhẹ còn 0.9550. Điểm gối thực dụng nằm khoảng 30–50 chiều: tăng thêm thành phần vẫn giữ phương sai nhưng hầu như không tăng accuracy. Các hướng phương sai thấp có thể chứa nhiễu, nên thêm chiều không đảm bảo phân biệt tốt hơn.
+Trong PCA, 5→50 chiều làm accuracy k-NN tăng từ 0.6300 lên 0.9175, sau đó gần bão hòa: 100 chiều đạt 0.9200 và 200 chiều vẫn 0.9200. Softmax đạt cao nhất 0.9600 ở 50 chiều rồi dao động 0.9550–0.9575 tới 200 chiều. Điểm gối thực dụng nằm khoảng 30–50 chiều: tăng thêm thành phần vẫn giữ phương sai nhưng hầu như không tăng accuracy. Các hướng phương sai thấp có thể chứa nhiễu, nên thêm chiều không đảm bảo phân biệt tốt hơn.
 
 Bảng tóm tắt và các fold scores được sinh tự động: [PCA dimension sweep](tables/pca_lda/pca_dimension_sweep.md) ([CSV đầy đủ](tables/pca_lda/dimension_sweep.csv)).
 
 ### Thử bỏ PC1–PC3
 
-Theo gợi ý trên slide, mình chạy thêm ablation giữ cùng số tọa độ `k`, so PC1…PCk với PC4…PC(k+3). PCA vẫn được fit riêng trên train của từng fold, không chuẩn hóa z-score pixel. Bỏ ba PC đầu không cải thiện nhất quán: ở `k=50`, k-NN gần như giữ nguyên còn Softmax giảm nhẹ; ở `k=100`, k-NN tăng 1 điểm phần trăm và Softmax giữ cùng accuracy trung bình.
+Theo gợi ý trên slide, nhóm chạy thêm ablation giữ cùng số tọa độ `k`, so PC1…PCk với PC4…PC(k+3). PCA vẫn được fit riêng trên train của từng fold, không chuẩn hóa z-score pixel. Bỏ ba PC đầu không cải thiện nhất quán: ở `k=50`, k-NN gần như giữ nguyên còn Softmax giảm nhẹ; ở `k=100`, k-NN tăng 1 điểm phần trăm và Softmax giữ cùng accuracy trung bình.
 
 Bảng ablation và các fold scores được sinh tự động: [PCA component ablation](tables/pca_lda/pca_component_ablation.md) ([CSV đầy đủ](tables/pca_lda/pca_component_ablation.csv)).
 
-Để kiểm tra diễn giải “các PC đầu chủ yếu là độ sáng”, mình tính tương quan tuyệt đối giữa score của từng PC và độ sáng trung bình mỗi ảnh sau cân bằng histogram. Trung bình qua các fold: PC1 `0.057`, PC2 `0.361`, PC3 `0.523`. Trên pipeline này, số liệu không ủng hộ việc mặc định bỏ cả ba PC; giữ chúng làm lựa chọn mặc định và chỉ bỏ khi ablation trên dữ liệu mục tiêu cho thấy có lợi. Chi tiết ở [pca_brightness_correlation.csv](tables/pca_lda/pca_brightness_correlation.csv).
+Để kiểm tra diễn giải “các PC đầu chủ yếu là độ sáng”, nhóm tính tương quan tuyệt đối giữa score của từng PC và độ sáng trung bình mỗi ảnh sau cân bằng histogram. Trung bình qua các fold: PC1 `0.057`, PC2 `0.361`, PC3 `0.523`. Trên pipeline này, số liệu không ủng hộ việc mặc định bỏ cả ba PC; giữ chúng làm lựa chọn mặc định và chỉ bỏ khi ablation trên dữ liệu mục tiêu cho thấy có lợi. Chi tiết ở [pca_brightness_correlation.csv](tables/pca_lda/pca_brightness_correlation.csv).
 
 LDA chỉ có tối đa 39 chiều vì có 40 lớp. Với PCA tiền xử lý 100 chiều, k-NN tăng lên 0.9625 ở 24 chiều và đạt 0.9700 ở 30 chiều; Softmax đạt 0.9675 ở 30 chiều rồi dao động đến `C−1`. Sweep PCA trước LDA cho 1-NN đạt 0.9650 ± 0.0215 ở 60 chiều, cao nhất 0.9675 ± 0.0127 ở 100 chiều, rồi giảm nhẹ ở 150–200; giữ 280 chiều làm accuracy tụt còn 0.5200 ± 0.0839. Khuyến nghị PCA tiền xử lý 100 chiều, sau đó chọn khoảng 30 chiều LDA nếu ưu tiên giảm kích thước. Dù toán học cho phép tối đa `C−1`, accuracy không nhất thiết tăng đơn điệu đến chiều cuối.
 

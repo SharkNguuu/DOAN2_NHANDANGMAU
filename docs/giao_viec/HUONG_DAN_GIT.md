@@ -1,6 +1,6 @@
 # Hướng dẫn lấy code và làm việc với repo nhóm
 
-Repo: **https://github.com/SharkNguuu/DOAN2_NHANDANGMAU** (private, chỉ thành viên được mời mới xem được)
+Repo: **https://github.com/SharkNguuu/DOAN2_NHANDANGMAU** (công khai; chỉ thành viên được mời mới đẩy code lên được)
 
 ## 1. Nhận lời mời (làm 1 lần)
 - Mở email GitHub gửi tới (tiêu đề *"SharkNguuu invited you to SharkNguuu/DOAN2_NHANDANGMAU"*) và bấm **View invitation → Accept invitation**,

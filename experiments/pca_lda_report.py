@@ -15,6 +15,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+for _stream in (sys.stdout, sys.stderr):  # console Windows (cp1252) không in được tiếng Việt
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
 
 from experiments.pca_lda_experiments import (  # noqa: E402
     run_dimension_sweep,
@@ -239,7 +242,7 @@ def main() -> None:
 
     print("Running dimension and hyperparameter sweeps ...")
     dimension_rows, _ = run_dimension_sweep(
-        X, y, n_splits=5, random_state=0, softmax_iterations=200,
+        X, y, n_splits=5, random_state=0, softmax_iterations=250,
         softmax_lr=0.2, lda_pca_dim=100,
     )
     lda_rows = run_lda_pca_sweep(X, y, n_splits=5, random_state=0)

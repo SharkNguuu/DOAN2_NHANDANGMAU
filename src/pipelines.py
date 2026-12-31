@@ -1,7 +1,7 @@
 """[TV2] Ghép đặc trưng + bộ phân lớp, chạy cross-validation.
 
 4 luồng đặc trưng bắt buộc: (i) LBP, (ii) PCA, (iii) LDA, (iv) LBP + PCA; mỗi luồng × ≥ 2 bộ phân lớp.
-Phần khung này đã chạy được; chỉ cần các lớp trong lbp.py / pca_lda.py / classifiers.py được cài xong.
+Mọi bước có học (PCA, LDA, chuẩn hoá) được fit lại trên phần huấn luyện của từng fold.
 """
 from __future__ import annotations
 

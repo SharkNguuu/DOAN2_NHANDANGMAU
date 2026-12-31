@@ -11,10 +11,11 @@ Ba chế độ:
        python demo/webcam_demo.py --data olivetti         # chạy thử camera khi chưa có ảnh nhóm
                                                           # (ai cũng ra Unknown hoặc nhầm: chỉ để thử luồng)
      Q thoát, S lưu khung hình vào outputs/demo/.
-  3. Đánh giá không cần camera (số liệu cho báo cáo, mục 6.4):
+  3. Đánh giá không cần camera (số liệu cho báo cáo, mục 6.5):
        python demo/webcam_demo.py --evaluate --data olivetti
      Chia người thành "đã biết" và "người lạ"; báo accuracy trên người đã biết và tỉ lệ
-     nhận nhầm người lạ ở ngưỡng tự hiệu chỉnh.
+     nhận nhầm người lạ ở ngưỡng tự hiệu chỉnh. Đánh giá trên ảnh của nhóm:
+       python experiments/demo_team_eval.py
   Ngoài ra --image a.jpg b.jpg chạy nhận dạng trên ảnh tĩnh và lưu ảnh có khung vào outputs/demo/.
 
 Luồng mỗi khung hình (giống hệt lúc huấn luyện):
@@ -28,8 +29,9 @@ PCA/LDA học từ dữ liệu nên đo theo k fold (học trên k-1 fold, đo t
 nhỏ nhất tổng (tỉ lệ genuine bị từ chối + tỉ lệ người khác bị nhận), rồi nhân --threshold-scale.
 Có thể đặt tay bằng --threshold.
 
-Olivetti đã được cắt và căn sẵn nên KHÔNG căn chỉnh lại (căn lại làm giảm accuracy, xem báo cáo
-mục 6.2.3); ảnh tự chụp và ảnh webcam thì luôn căn chỉnh.
+Với --data olivetti, ảnh đã được cắt và căn sẵn nên KHÔNG căn chỉnh lại (căn lại làm giảm accuracy, xem
+báo cáo mục 6.2). Ảnh tự chụp và ảnh webcam luôn căn chỉnh; người Olivetti thêm bằng --strangers cũng
+được căn chỉnh để cùng vị trí mắt với ảnh tự chụp.
 """
 from __future__ import annotations
 
@@ -43,10 +45,14 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+for _stream in (sys.stdout, sys.stderr):  # console Windows (cp1252) không in được tiếng Việt
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
 
 from src import data  # noqa: E402
+from src.classifiers import pairwise_distances  # noqa: E402
 from src.pipelines import make_pipeline  # noqa: E402
-from src.preprocess import align_face, equalize_hist, resize, to_gray  # noqa: E402
+from src.preprocess import _cascade, align_face, equalize_hist, resize, to_gray  # noqa: E402
 
 FACE_SIZE = (64, 64)        # (W, H) ảnh mặt sau căn chỉnh, cùng cỡ Olivetti
 CROP_SIZE = 200             # ảnh chụp được lưu dạng vùng mặt có lề, 200×200
@@ -55,31 +61,7 @@ UNKNOWN = "Unknown"
 STRANGER = "_nguoi_la"      # nhãn gộp cho người Olivetti thêm vào làm người lạ
 
 
-# --------------------------------------------------------------------------- khoảng cách
-
-def distances(A: np.ndarray, B: np.ndarray, metric: str) -> np.ndarray:
-    """Ma trận khoảng cách (len(A), len(B)).
-
-    Dùng pairwise_distances của src.classifiers khi đã cài; nếu chưa (khung TODO) thì tự tính
-    bằng NumPy: chi2 = 0.5 * sum (a-b)^2 / (a+b), euclidean qua ||a||^2 + ||b||^2 - 2ab.
-    """
-    try:
-        from src.classifiers import pairwise_distances
-        return pairwise_distances(A, B, metric)
-    except NotImplementedError:
-        pass
-    A = np.asarray(A, np.float64)
-    B = np.asarray(B, np.float64)
-    if metric == "chi2":
-        D = np.empty((len(A), len(B)))
-        for i, a in enumerate(A):
-            D[i] = 0.5 * np.sum((a - B) ** 2 / (a + B + 1e-12), axis=1)
-        return D
-    if metric == "euclidean":
-        d2 = (A * A).sum(1)[:, None] + (B * B).sum(1)[None, :] - 2 * A @ B.T
-        return np.sqrt(np.maximum(d2, 0))
-    raise ValueError(f"metric không hỗ trợ: {metric}")
-
+# --------------------------------------------------------------------------- 1-NN và ngưỡng
 
 class NearestNeighbor:
     """1-NN có trả khoảng cách, để gán "Unknown" theo ngưỡng.
@@ -103,7 +85,7 @@ class NearestNeighbor:
         return self
 
     def dist(self, X):
-        return distances(X, self.X_, self.metric) / self.scale_
+        return pairwise_distances(X, self.X_, self.metric) / self.scale_
 
     def kneighbor(self, X):
         D = self.dist(X)
@@ -142,8 +124,7 @@ def face_boxes(gray_u8: np.ndarray, min_frac: float = 0.15):
     scale = min(320 / max(gray_u8.shape), 1.0)
     small = cv2.resize(gray_u8, None, fx=scale, fy=scale) if scale < 1 else gray_u8
     side = int(min_frac * min(small.shape))
-    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    boxes = cascade.detectMultiScale(small, scaleFactor=1.1, minNeighbors=5, minSize=(side, side))
+    boxes = _cascade("haarcascade_frontalface_default.xml").detectMultiScale(small, scaleFactor=1.1, minNeighbors=5, minSize=(side, side))
     return [tuple(int(v / scale) for v in b) for b in boxes]
 
 
@@ -173,7 +154,12 @@ def load_training(args):
         X, y, names = data.load_dataset("olivetti")
         labels = np.array([f"olivetti_{names[i]}" for i in y])
     else:
-        X, y, names = data.load_folder_dataset(args.data, size=(CROP_SIZE, CROP_SIZE))
+        try:
+            X, y, names = data.load_folder_dataset(args.data, size=(CROP_SIZE, CROP_SIZE))
+        except (FileNotFoundError, ValueError):
+            sys.exit(f"Chưa có ảnh trong {args.data} (ảnh của nhóm không đưa lên git).\n"
+                     "Chụp ảnh trước:       python demo/webcam_demo.py --capture <ten>\n"
+                     "hoặc thử không cần ảnh: python demo/webcam_demo.py --evaluate --data olivetti")
         labels = np.array([names[i] for i in y])
     prepared = [prepare(im, align=args.data != "olivetti") for im in X]
     faces = np.stack([p[0] for p in prepared])
@@ -233,20 +219,17 @@ def build_model(faces, labels, args):
     metric = "chi2" if args.feature == "lbp" else "euclidean"
     min_count = min(np.unique(labels, return_counts=True)[1])
     n_splits = max(2, min(5, min_count))
-    n_fold_train = len(faces) - int(np.ceil(len(faces) / n_splits))   # cỡ train nhỏ nhất của một fold
+    n_fold_train = min(len(tr) for tr, _ in data.stratified_kfold(labels, n_splits, random_state=0))
     pca_dim = _pca_dim(args.feature, n_fold_train, len(np.unique(labels)))
-    try:
-        pipe, nn = _make(args.feature, metric, pca_dim)
-        pipe.fit(faces, labels)
-    except NotImplementedError as e:
-        sys.exit(f"Đặc trưng '{args.feature}' chưa dùng được ({e}). Dùng --feature lbp.")
+    pipe, nn = _make(args.feature, metric, pca_dim)
+    pipe.fit(faces, labels)
     if args.feature == "lbp":
         # LBP không học gì từ dữ liệu: leave-one-out trên tập train là đủ và dùng hết dữ liệu.
         dist_pair = nn.loo_distances()
     else:
         dist_pair = crossfit_distances(faces, labels, args.feature, metric, pca_dim, n_splits)
     best, genuine, impostor = calibrate_threshold(*dist_pair)
-    threshold = args.threshold or best * args.threshold_scale
+    threshold = best * args.threshold_scale if args.threshold is None else args.threshold
     if args.verbose:
         print(f"Train: {len(faces)} ảnh, {len(set(labels))} nhãn, đặc trưng {args.feature} ({metric}). "
               f"Khoảng cách trung vị: cùng người {np.median(genuine):.3f}, người khác "
@@ -387,7 +370,7 @@ def run_evaluate(args):
 
     Người đã biết: mỗi người lấy n_train ảnh để train, phần còn lại để test.
     Người lạ: không có ảnh nào trong train, mọi ảnh dùng để test.
-    Ngưỡng hiệu chỉnh chỉ từ train (leave-one-out), không nhìn tập test.
+    Ngưỡng hiệu chỉnh chỉ từ train (LBP: leave-one-out, PCA/LDA: k fold), không nhìn tập test.
     """
     rng = np.random.default_rng(0)
     faces, labels = load_training(argparse.Namespace(**{**vars(args), "strangers": 0}))
