@@ -24,7 +24,7 @@ data/raw/orl/
 ```
 
 ## Tự thu thập (cho demo webcam)
-Demo nhận dạng trực tiếp cần ảnh của chính các thành viên. Cùng cấu trúc "mỗi người một thư mục" (≥ 10 người, ≥ 20 ảnh/người), ảnh `.jpg/.png/.pgm`:
+Demo nhận dạng trực tiếp cần ảnh của chính các thành viên. Cùng cấu trúc "mỗi người một thư mục" (khoảng 20 ảnh/người; nhóm đã chụp 3 thành viên, 61 ảnh), ảnh `.jpg/.png/.pgm`:
 
 ```
 data/raw/custom/

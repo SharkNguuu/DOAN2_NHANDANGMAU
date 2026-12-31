@@ -4,7 +4,7 @@ Môn Nhận dạng – Khoa Toán-Tin, ĐH KHTN, ĐHQG-HCM.
 
 Pipeline: **ảnh → tiền xử lý → đặc trưng (LBP / PCA / LDA / LBP+PCA) → phân lớp (k-NN, Logistic Regression) và phân cụm (K-Means, GMM)**.
 Toàn bộ phần tính toán lõi (LBP, PCA, LDA, k-NN, LogReg, K-Means, GMM, các độ đo) được tự cài đặt bằng NumPy;
-scikit-learn chỉ dùng để đối chiếu trong `tests/` và notebook.
+scikit-learn chỉ dùng để tải dữ liệu, đối chiếu và vẽ t-SNE; SciPy giải bài toán trị riêng tổng quát của LDA; OpenCV dò mặt/mắt và nội suy ảnh.
 
 ## Cài đặt
 
@@ -30,6 +30,7 @@ Dữ liệu: tập chính là **Olivetti** (bản 64×64 của ORL), tự tải 
 ```powershell
 python -m pytest tests -v          # kiểm tra giao diện + đối chiếu với scikit-learn
 jupyter notebook notebooks/main.ipynb          # notebook nộp: tái tạo các kết quả chính của báo cáo
+python experiments/repeated_cv.py  # lặp lại kiểm định chéo với 10 cách chia (khoảng 3 phút)
 python report/build_pdf.py         # dựng report/bao_cao.pdf từ report/bao_cao.md (cần Chrome hoặc Edge, có mạng)
 python report/build_slides.py      # dựng report/slides_chung.pptx từ ba file *_slides.md
 jupyter notebook notebooks/kmeans_gmm.ipynb    # chỉ phần phân cụm (TV3); hình và bảng lưu vào outputs/
@@ -59,13 +60,17 @@ src/
 experiments/lbp_experiments.py  khảo sát LBP + che khuất (TV1)
 experiments/alignment_experiment.py  căn chỉnh trên ảnh bị lệch (TV1)
 experiments/lbp_make_figures.py  sinh hình cho báo cáo phần LBP (TV1)
+experiments/demo_team_eval.py  đánh giá demo trên ảnh webcam của nhóm (TV1, cần data/raw/custom)
+experiments/pca_lda_experiments.py  các khảo sát PCA/LDA, k-NN, Softmax (TV2)
+experiments/pca_lda_report.py  chạy các khảo sát trên, sinh hình và bảng của báo cáo (TV2)
+experiments/repeated_cv.py     lặp lại bảng nhận dạng chính với 10 cách chia fold (chung)
 notebooks/
   lbp.ipynb        dữ liệu, tiền xử lý, LBP, che khuất
   pca_lda.ipynb    Eigenfaces, Fisherfaces, nhận dạng có giám sát
   kmeans_gmm.ipynb phân cụm khuôn mặt
   main.ipynb       notebook nộp, ghép từ 3 notebook trên
 demo/webcam_demo.py    demo nhận dạng trực tiếp (TV1)
-report/                báo cáo + slide
+report/                bao_cao.md/.pdf (bản nộp), slides_chung.pptx, bản nháp từng phần, hình và bảng
 tests/                 test giao diện và đối chiếu sklearn
 outputs/               hình, bảng kết quả sinh ra
 ```
@@ -86,16 +91,16 @@ Mọi hàm ngẫu nhiên nhận `random_state` để tái lặp.
 
 | Mã | Thành viên | Phụ trách | Rubric |
 |---|---|---|---|
-| TV1 | Trần Ngọc Thông | Dữ liệu, tiền xử lý, căn chỉnh mặt, LBP (3 biến thể), thử nghiệm che khuất, demo webcam, ghép báo cáo | 1, 2, 8 (~3đ) |
+| TV1 | Trần Ngọc Thông | Dữ liệu, tiền xử lý, căn chỉnh mặt, LBP (4 biến thể và LBP tròn), thử nghiệm che khuất, demo webcam, ghép báo cáo | 1, 2, 8 (~3đ) |
 | TV2 | Đồng Thanh Tuấn | PCA, LDA, Eigen/Fisherfaces, k-NN + LogReg, 4 luồng × 2 bộ phân lớp, CV, khảo sát số chiều | 3, 4 (3.5đ) |
-| TV3 | Lương Trọng Thiên | K-Means, GMM, độ đo phân cụm, t-SNE, ghép notebook và slide | 5, 8 (~2đ) |
+| TV3 | Lương Trọng Thiên | K-Means, GMM, Kernel PCA, độ đo phân cụm, t-SNE, ghép notebook và slide | 5, 8 (~2đ) |
 
 Mỗi người làm trên nhánh riêng (`lbp`, `pca-lda`, `kmeans-gmm`) rồi gộp vào `main`.
 Hướng dẫn chi tiết từng người: [docs/giao_viec/](docs/giao_viec/).
 
 ## Khai báo sử dụng AI
 Khung project được dựng với sự hỗ trợ của trợ lý AI (Claude). Phần TV3: Claude hỗ trợ cài đặt `src/clustering.py`, `src/kernel_pca.py`,
-soạn `notebooks/kmeans_gmm.ipynb` và bản nháp báo cáo mục 4, 5.4, 6.3; thành viên TV3 chạy kiểm thử
+soạn `notebooks/kmeans_gmm.ipynb` và bản nháp báo cáo mục 4, 5.4, 6.4; thành viên TV3 chạy kiểm thử
 (`tests/test_clustering.py`, `tests/test_kernel_pca.py`) và chịu trách nhiệm phần này.
 Phần TV1: thành viên TV1 phụ trách dữ liệu, tiền xử lý, LBP và demo, thu thập ảnh webcam cùng nhóm, chạy thử và chịu
 trách nhiệm phần này; Claude hỗ trợ viết mã, kiểm thử và soạn bản nháp notebook, báo cáo, slide.

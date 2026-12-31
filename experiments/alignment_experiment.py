@@ -1,11 +1,11 @@
 """Thí nghiệm: căn chỉnh theo 2 mắt có giúp khi ảnh bị lệch vị trí/góc không?
 
-Olivetti đã được căn giữa sẵn nên căn chỉnh không còn gì để sửa (mục 6.2.3 báo cáo).
+Olivetti đã được căn giữa sẵn nên căn chỉnh không còn gì để sửa (mục 6.2 báo cáo).
 Ở đây ta làm lệch ảnh một cách có kiểm soát (xoay, co giãn, dịch ngẫu nhiên, seed cố định)
 để mô phỏng ảnh chụp tự do, rồi so sánh 1-NN trên LBP và pixel thô:
     gốc | lệch, không căn chỉnh | lệch, có căn chỉnh
 
-Chạy:  python experiments/alignment_experiment.py [--interim-knn] [--max-angle 12] [--max-shift 0.06]
+Chạy:  python experiments/alignment_experiment.py [--max-angle 12] [--max-shift 0.06]
 Kết quả: outputs/lbp/alignment_perturbed.csv, alignment_perturbed.png, alignment_perturbed_examples.png
 """
 from __future__ import annotations
@@ -63,7 +63,6 @@ def main():
     ap.add_argument("--max-shift", type=float, default=0.06)
     ap.add_argument("--splits", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--interim-knn", action="store_true", help="dùng 1-NN tạm của sklearn khi chưa có KNNClassifier")
     ap.add_argument("--out", default=str(ROOT / "outputs" / "lbp"))
     args = ap.parse_args()
     out = Path(args.out)
@@ -80,8 +79,8 @@ def main():
     print(f"  căn chỉnh: dò được mắt {info['n_detected']}/{len(X)}, giữ nguyên {info['n_align_fail']} ảnh")
 
     feats = {
-        "LBP uniform 5×5, 1-NN chi2": lambda: Pipeline([LBPExtractor("uniform", (5, 5)), make_knn("chi2", args.interim_knn)]),
-        "Pixel thô, 1-NN Euclid": lambda: Pipeline([Flatten(), make_knn("euclidean", args.interim_knn)]),
+        "LBP uniform 5×5, 1-NN chi2": lambda: Pipeline([LBPExtractor("uniform", (5, 5)), make_knn("chi2")]),
+        "Pixel thô, 1-NN Euclid": lambda: Pipeline([Flatten(), make_knn("euclidean")]),
     }
     rows = []
     for fname, build in feats.items():

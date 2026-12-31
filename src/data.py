@@ -39,7 +39,7 @@ def load_folder_dataset(root: str | os.PathLike, size: tuple[int, int] | None = 
 
     class_dirs = sorted([d for d in root.iterdir() if d.is_dir()], key=natural_key)
     images, labels, names = [], [], []
-    for label, d in enumerate(class_dirs):
+    for d in class_dirs:
         files = sorted([f for f in d.iterdir() if f.suffix.lower() in IMG_EXTS], key=natural_key)
         if not files:
             continue
@@ -104,7 +104,7 @@ def load_lfw(data_home: str | os.PathLike | None = None, min_faces_per_person: i
     return X, y, names
 
 
-def load_dataset(name: str = "orl"):
+def load_dataset(name: str = "olivetti"):
     """Tiện ích chọn tập dữ liệu theo tên: "orl" | "olivetti" | "lfw" | "synthetic"."""
     if name == "orl":
         return load_orl()

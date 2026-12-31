@@ -4,7 +4,15 @@
 
 ## Slide 1 — Câu hỏi và cách đánh giá (35 giây)
 
+| Đặc trưng | Số chiều | Khoảng cách |
+| --- | --- | --- |
+| LBP (uniform, 7×7) | 2891 | chi bình phương |
+| PCA | 50 | Euclid |
+| LDA (PCA 100 trước) | 39 | Euclid |
+| LBP + PCA | 100 | Euclid |
+
 - So sánh bốn biểu diễn ảnh — LBP, PCA, LDA, LBP→PCA — với k-NN và Softmax.
+- k-NN dùng `k=1`; Softmax tự cài, học bằng gradient descent, có phạt L2.
 - Dùng 5-fold stratified CV, seed 0; PCA/LDA và chuẩn hóa Softmax chỉ fit trên train fold.
 
 **Hình:** sơ đồ `đặc trưng → bộ phân lớp → dự đoán`; ghi chú train/test bên trong từng fold.
@@ -42,9 +50,10 @@
 ## Slide 5 — Kết luận và bàn giao (45 giây)
 
 - Trên thiết lập này, LBP + PCA + Softmax đứng đầu; PCA nén ảnh tốt, còn LDA cần PCA tiền xử lý vừa phải.
-- Mọi phép học được fit riêng trong train fold; embedding LDA gửi cho phân cụm là out-of-fold để tránh rò rỉ nhãn.
+- Mọi phép học được fit riêng trong train fold; phần phân cụm sau đây cũng học LDA trên người khác để tránh rò rỉ nhãn.
+- Lặp lại với 10 cách chia fold khác: LBP + PCA (99,67% ± 0,11) và LBP (99,62% ± 0,13) với Softmax vẫn dẫn đầu, ngang nhau.
 - Kết quả xác nhận trên Olivetti; chưa khái quát sang dữ liệu ngoài đời chỉ từ bộ này.
 
-**Hình:** sơ đồ tóm tắt luồng tốt nhất và nhánh embedding out-of-fold cho phần phân cụm.
+**Hình gợi ý:** sơ đồ tóm tắt luồng tốt nhất.
 
 **Khai báo AI (để ở ghi chú hoặc chân trang, không tính vào thời lượng nói):** AI hỗ trợ hiện thực hóa/rà soát PCA, LDA, k-NN, Softmax và pipeline; xây dựng thí nghiệm, kiểm tra rò rỉ/gradient, đối chiếu scikit-learn và soạn bản nháp báo cáo/slide. Tuấn chạy lại, rà soát số liệu và chịu trách nhiệm phần này.

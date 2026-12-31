@@ -123,7 +123,7 @@ Ba nguyên tắc được giữ trong toàn bộ thí nghiệm:
 
 - **Tự cài phần lõi.** scikit-learn chỉ dùng để tải dữ liệu, đối chiếu kết quả và vẽ t-SNE. SciPy được dùng để giải bài toán trị riêng tổng quát của LDA, OpenCV để dò mặt/mắt và nội suy ảnh.
 - **Không rò rỉ dữ liệu.** PCA, LDA và phép chuẩn hoá của Softmax chỉ học trên phần huấn luyện của từng fold.
-- **Tái lập được.** Mọi bước ngẫu nhiên có seed cố định; 51 kiểm thử tự động kiểm tra giao diện, các tính chất toán học và đối chiếu với scikit-learn trên dữ liệu nhỏ.
+- **Tái lập được.** Mọi bước ngẫu nhiên có seed cố định; 64 kiểm thử tự động kiểm tra giao diện, các tính chất toán học và đối chiếu với scikit-learn trên dữ liệu nhỏ.
 
 # 5. Phương pháp
 
@@ -215,7 +215,7 @@ Trước khi lấy hàm mũ, score lớn nhất mỗi hàng được trừ đi �
 
 ## 5.4 K-Means, GMM, Kernel PCA và các độ đo phân cụm
 
-**K-Means** cực tiểu hoá $J = \sum_i \lVert x_i - \mu_{c(i)} \rVert^2$ bằng cách lặp hai bước gán nhãn và cập nhật tâm. Thuật toán chỉ hội tụ tới cực tiểu địa phương nên được khởi tạo bằng k-means++ (tâm sau chọn với xác suất tỉ lệ bình phương khoảng cách tới tâm gần nhất), chạy 10 lần và giữ lần có $J$ nhỏ nhất. Cụm rỗng nhận điểm xa tâm của nó nhất làm tâm mới.
+**K-Means** cực tiểu hoá $J = \sum_i \lVert x_i - \mu_{c(i)} \rVert^2$ bằng cách lặp hai bước gán nhãn và cập nhật tâm. Thuật toán chỉ hội tụ tới cực tiểu địa phương nên được khởi tạo bằng k-means++ (tâm sau chọn với xác suất tỉ lệ bình phương khoảng cách tới tâm gần nhất; mỗi bước rút vài ứng viên rồi giữ ứng viên làm giảm $J$ nhiều nhất), chạy 10 lần và giữ lần có $J$ nhỏ nhất. Cụm rỗng nhận điểm xa tâm của nó nhất làm tâm mới.
 
 **GMM** mô hình hoá $p(x) = \sum_{j} \pi_j\, \mathcal{N}(x \mid \mu_j, \operatorname{diag}(\sigma_j^2))$ và ước lượng tham số bằng EM:
 
@@ -273,11 +273,13 @@ Ba nhận xét:
 - **Nhãn giúp k-NN nhiều hơn giúp Softmax.** Từ PCA sang LDA, k-NN tăng 5 điểm còn Softmax không đổi: LDA học một không gian tách lớp, còn Softmax vốn đã tự học trọng số từ nhãn.
 - **LBP + PCA kém LBP khi dùng k-NN** (96,50% so với 98,00%). Sau PCA, khoảng cách chi bình phương được thay bằng Euclid, nên mất đi cách so khớp phù hợp với histogram.
 
+**Độ ổn định khi đổi cách chia fold.** Bảng trên dùng một cách chia, cũng là cách chia đã dùng để chọn siêu tham số. Giữ nguyên siêu tham số và lặp lại với 10 cách chia khác (± là độ lệch chuẩn giữa các cách chia), LBP + PCA + Softmax đạt 99,67% ± 0,11 và LBP + Softmax 99,62% ± 0,13, đều chỉ sai 1–2 ảnh mỗi lần. Các luồng còn lại đạt từ 91,40% ± 0,36 (PCA + k-NN) tới 98,50% ± 0,40 (LBP + k-NN). Hai luồng đầu bảng vì vậy ngang nhau, còn khoảng cách tới các luồng khác là ổn định.
+
 <figure id="fig:confusion"><img src="figures/pca_lda/confusion_matrix.png" style="width:38%"><figcaption>Confusion matrix gộp 5 fold của LBP + PCA + Softmax: lỗi duy nhất là một ảnh của người s10 bị đoán thành s8.</figcaption></figure>
 
 **Đối chiếu với scikit-learn.** Không gian con PCA và LDA trùng với scikit-learn (cosine nhỏ nhất làm tròn bằng 1,0000). 1-NN cho dự đoán trùng 100%. Với $k = 3$, 14/80 dự đoán khác nhau và cả 14 đều là trường hợp hoà phiếu, do hai bên phá hoà khác quy ước. Softmax đạt cùng accuracy với `LogisticRegression` trên tập kiểm thử giữ riêng.
 
-**Số chiều PCA.** Accuracy của k-NN tăng từ 63,0% (5 chiều) lên 91,8% (50 chiều) rồi đi ngang ở 92,0% tới 200 chiều; Softmax đạt cao nhất 96,0% ở 50 chiều. Các thành phần sau khoảng 50 vẫn giữ thêm phương sai nhưng không giúp phân biệt người. Bỏ ba thành phần đầu, cách thường được gợi ý để giảm ảnh hưởng ánh sáng, không cải thiện nhất quán (ở 50 chiều: k-NN 91,8% → 92,0%, Softmax 96,0% → 94,5%), có lẽ vì cân bằng histogram đã loại bớt thay đổi sáng: tương quan của thành phần đầu với độ sáng trung bình chỉ là 0,06.
+**Số chiều PCA.** Accuracy của k-NN tăng từ 63,0% (5 chiều) lên 91,8% (50 chiều) rồi đi ngang ở 92,0% tới 200 chiều; Softmax đạt cao nhất 96,0% ở 50 chiều. Các thành phần sau khoảng 50 vẫn giữ thêm phương sai nhưng không giúp phân biệt người. Bỏ ba thành phần đầu, cách thường được gợi ý để giảm ảnh hưởng ánh sáng, không cải thiện nhất quán (ở 50 chiều: k-NN 91,8% → 92,0%, Softmax 96,0% → 94,5%). Sau cân bằng histogram, ba thành phần này không chỉ mô tả độ sáng: tương quan tuyệt đối của chúng với độ sáng trung bình của ảnh là 0,06, 0,36 và 0,52, nên bỏ cả ba cũng mất luôn thông tin phân biệt người.
 
 **Số chiều LDA.** k-NN đạt 93,0% chỉ với 10 hướng và 97,0% với 30 hướng, sau đó không tăng tới mức tối đa 39. LDA cần ít chiều hơn PCA để đạt cùng accuracy.
 
@@ -429,17 +431,17 @@ Khác với các thí nghiệm trên, trước camera có thể là một ngư�
 
 Nếu luôn chọn người gần nhất, accuracy trên người đã đăng ký là 97,5%; phần chênh lệch là cái giá của việc phải từ chối người lạ. Ở hệ số 1,0, LBP tốt hơn ba đặc trưng còn lại về cả hai loại lỗi: PCA, LDA và LBP + PCA nhận nhầm 17,5%, 16,4% và 32,5% người lạ.
 
-**Trên ảnh của nhóm.** Ba thành viên chụp 61 ảnh bằng webcam (20–21 ảnh mỗi người), cộng 10 người Olivetti làm người lạ khi huấn luyện. Ảnh chụp liên tiếp gần như giống nhau nên tập được chia theo thứ tự chụp: học trên nửa đầu, kiểm thử trên nửa sau rồi đổi vai. Để mô phỏng người lạ trước cùng một camera, lần lượt bỏ một thành viên khỏi tập huấn luyện.
+**Trên ảnh của nhóm.** Ba thành viên chụp 61 ảnh bằng webcam (20–21 ảnh mỗi người), cộng 10 người Olivetti (cũng căn chỉnh theo mắt) làm người lạ khi huấn luyện. Ảnh chụp liên tiếp gần như giống nhau nên tập được chia theo thứ tự chụp: học trên nửa đầu, kiểm thử trên nửa sau rồi đổi vai. Để mô phỏng người lạ trước cùng một camera, lần lượt bỏ một thành viên khỏi tập huấn luyện.
 
 <table-caption id="tab:teamdemo">Demo trên ảnh webcam của ba thành viên.</table-caption>
 
 | Hệ số ngưỡng | Nhận đúng thành viên | Bị báo Unknown | Thành viên bị bỏ ra nhưng vẫn bị nhận nhầm (từng người) |
 | --- | --- | --- | --- |
 | 0,9 | 95,1% | 4,9% | 0%, 0%, 0% |
-| 1,0 | 96,7% | 3,3% | 0%, 0%, 24% |
-| 1,1 | 98,4% | 1,6% | 55%, 65%, 86% |
+| 1,0 | 95,1% | 4,9% | 0%, 0%, 0% |
+| 1,1 | 98,4% | 1,6% | 60%, 62%, 45% |
 
-Không lần nào một thành viên bị nhận thành người khác. Demo dùng hệ số 0,9, mức không nhận nhầm người lạ nào mà vẫn nhận đúng 95,1%. Các số này lạc quan vì chỉ có ba người, chụp trong một buổi với cùng ánh sáng.
+Không lần nào một thành viên bị nhận thành người khác. Hệ số 0,9 và 1,0 cho cùng kết quả trên tập nhỏ này; demo dùng 0,9 vì trên Olivetti đó là mức không nhận nhầm người lạ nào (@tab:demo). Các số này lạc quan vì chỉ có ba người, chụp trong một buổi với cùng ánh sáng.
 
 # 7. Thảo luận
 
@@ -460,7 +462,7 @@ Bài học chung là một kết quả quá đẹp trên dữ liệu huấn luy�
 **Hạn chế.**
 
 - Olivetti nhỏ và dễ: một ảnh tương đương 0,25 điểm accuracy, nên các khác biệt dưới khoảng 1 điểm không có ý nghĩa chắc chắn.
-- Lưới LBP, số chiều và siêu tham số được chọn bằng chính 5 fold dùng để báo cáo, không có kiểm định chéo lồng nhau, nên kết quả của cấu hình tốt nhất hơi lạc quan.
+- Lưới LBP, số chiều và siêu tham số được chọn bằng chính 5 fold dùng để báo cáo, không có kiểm định chéo lồng nhau. Lặp lại với 10 cách chia khác cho kết quả gần như cũ (mục 6.1), nhưng vẫn trên cùng 400 ảnh, nên kết quả của cấu hình tốt nhất có thể hơi lạc quan.
 - Che khuất là giả lập, chưa có bóng đổ hay biến dạng của kính và khẩu trang thật.
 - Ảnh của nhóm chỉ có ba người trong một buổi chụp.
 - Đồ án chưa so sánh với đặc trưng học sâu như FaceNet hay ArcFace.

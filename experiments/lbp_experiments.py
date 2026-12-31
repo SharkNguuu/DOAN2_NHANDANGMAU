@@ -5,13 +5,12 @@
 3. Độ bền với che khuất: train trên ảnh sạch, test trên ảnh có kính / khẩu trang / khối ngẫu nhiên
 
 Chạy (từ thư mục gốc repo):
-    python experiments/lbp_experiments.py --data orl
-    python experiments/lbp_experiments.py --data olivetti --align
-    python experiments/lbp_experiments.py --data synthetic --quick --interim-knn     # chạy thử nhanh
+    python experiments/lbp_experiments.py                                            # Olivetti
+    python experiments/lbp_experiments.py --align --out outputs/lbp_align
+    python experiments/lbp_experiments.py --data lfw --quick --out outputs/lbp_lfw
+    python experiments/lbp_experiments.py --data synthetic --quick --out outputs/thu    # chạy thử nhanh
 
 Bộ phân lớp: KNNClassifier tự cài của TV2 (src/classifiers.py).
---interim-knn: dùng tạm KNeighborsClassifier của sklearn khi TV2 chưa xong – CHỈ để chạy thử,
-               số liệu đưa vào báo cáo phải chạy lại không có cờ này.
 Kết quả: CSV + hình trong outputs/lbp/.
 """
 from __future__ import annotations
@@ -35,6 +34,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from src import data, viz  # noqa: E402
+from src.classifiers import KNNClassifier  # noqa: E402
 from src.lbp import LBPExtractor, lbp_image  # noqa: E402
 from src.metrics import classification_summary  # noqa: E402
 from src.occlusion import KINDS, occlude_dataset  # noqa: E402
@@ -42,33 +42,7 @@ from src.pipelines import Flatten, Pipeline, make_pipeline  # noqa: E402
 from src.preprocess import estimate_eye_position, preprocess_dataset  # noqa: E402
 
 
-class _InterimKNN:
-    """1-NN TẠM dựa trên sklearn (chỉ để chạy thử khi TV2 chưa xong, KHÔNG dùng cho báo cáo).
-
-    chi2(a, b) = sum (a-b)^2 / (a+b) = -additive_chi2_kernel(a, b), tính vector hoá trong sklearn.
-    """
-
-    def __init__(self, metric: str):
-        self.metric = metric
-
-    def _dist(self, A, B):
-        from sklearn.metrics.pairwise import additive_chi2_kernel, pairwise_distances
-        if self.metric == "chi2":
-            return -additive_chi2_kernel(A, B)
-        return pairwise_distances(A, B, metric=self.metric)
-
-    def fit(self, X, y):
-        self.X_, self.y_ = np.asarray(X, np.float64), np.asarray(y)
-        return self
-
-    def predict(self, X):
-        return self.y_[np.argmin(self._dist(np.asarray(X, np.float64), self.X_), axis=1)]
-
-
-def make_knn(metric: str, interim: bool):
-    if interim:
-        return _InterimKNN(metric)
-    from src.classifiers import KNNClassifier
+def make_knn(metric: str):
     return KNNClassifier(k=1, metric=metric)
 
 
@@ -111,7 +85,7 @@ def survey_variants_grids(X, y, methods, grids, args, out: Path):
     rows = []
     for method in methods:
         for g in grids:
-            build = lambda m=method, g=g: Pipeline([LBPExtractor(m, (g, g)), make_knn("chi2", args.interim_knn)])
+            build = lambda m=method, g=g: Pipeline([LBPExtractor(m, (g, g)), make_knn("chi2")])
             r = evaluate(build, X, X, y, args.splits, args.seed)
             n_feat = LBPExtractor(method, (g, g)).transform(X[:1]).shape[1]
             rows.append({"method": method, "grid": f"{g}x{g}", "n_features": n_feat,
@@ -136,7 +110,7 @@ def survey_radius(X, y, method, grid, configs, args, out: Path):
     rows = []
     for P, R in configs:
         build = lambda P=P, R=R: Pipeline([LBPExtractor(method, (grid, grid), P, R),
-                                           make_knn("chi2", args.interim_knn)])
+                                           make_knn("chi2")])
         r = evaluate(build, X, X, y, args.splits, args.seed)
         rows.append({"P": P, "R": R, "accuracy": round(r["accuracy"], 4),
                      "accuracy_std": round(r["accuracy_std"], 4), "f1_macro": round(r["f1_macro"], 4),
@@ -159,10 +133,10 @@ def occlusion_experiment(X, y, features, method, grid, args, out: Path):
     plt.close("all")
 
     builders = {
-        "lbp": lambda: Pipeline([LBPExtractor(method, (grid, grid)), make_knn("chi2", args.interim_knn)]),
-        "pixel": lambda: Pipeline([Flatten(), make_knn("euclidean", args.interim_knn)]),
-        "pca": lambda: make_pipeline("pca", make_knn("euclidean", args.interim_knn), pca_dim=50),
-        "lda": lambda: make_pipeline("lda", make_knn("euclidean", args.interim_knn)),
+        "lbp": lambda: Pipeline([LBPExtractor(method, (grid, grid)), make_knn("chi2")]),
+        "pixel": lambda: Pipeline([Flatten(), make_knn("euclidean")]),
+        "pca": lambda: make_pipeline("pca", make_knn("euclidean"), pca_dim=50),
+        "lda": lambda: make_pipeline("lda", make_knn("euclidean")),
     }
     conditions = ["clean"] + list(KINDS)
     X_views = {"clean": X, **{k: occlude_dataset(X, k, args.seed, eyes) for k in KINDS}}
@@ -170,18 +144,11 @@ def occlusion_experiment(X, y, features, method, grid, args, out: Path):
     for feat in features:
         acc[feat] = []
         for cond in conditions:
-            try:
-                r = evaluate(builders[feat], X, X_views[cond], y, args.splits, args.seed)
-            except NotImplementedError as e:
-                print(f"  bỏ qua {feat}: {e}")
-                acc.pop(feat)
-                break
+            r = evaluate(builders[feat], X, X_views[cond], y, args.splits, args.seed)
             acc[feat].append(r["accuracy"])
             rows.append({"feature": feat, "condition": cond, "accuracy": round(r["accuracy"], 4),
                          "f1_macro": round(r["f1_macro"], 4)})
             print(f"  {feat:6s} {cond:8s} acc={r['accuracy']:.3f}  F1={r['f1_macro']:.3f}")
-    if not rows:
-        return
     save_csv(rows, out / "occlusion.csv")
 
     fig, ax = plt.subplots(figsize=(7, 4))
@@ -203,13 +170,12 @@ def occlusion_experiment(X, y, features, method, grid, args, out: Path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", default="orl", choices=["orl", "olivetti", "lfw", "synthetic"])
+    ap.add_argument("--data", default="olivetti", choices=["orl", "olivetti", "lfw", "synthetic"])
     ap.add_argument("--align", action="store_true", help="căn chỉnh mặt theo 2 mắt trước khi trích đặc trưng")
     ap.add_argument("--no-equalize", action="store_true")
     ap.add_argument("--splits", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--quick", action="store_true", help="ít cấu hình hơn để chạy thử")
-    ap.add_argument("--interim-knn", action="store_true", help="dùng tạm kNN của sklearn (chỉ để chạy thử)")
     ap.add_argument("--occ-features", default="lbp,pixel,pca,lda")
     ap.add_argument("--out", default=str(ROOT / "outputs" / "lbp"))
     args = ap.parse_args()
@@ -222,8 +188,6 @@ def main():
     if args.align:
         print(f"Căn chỉnh: {len(X) - info['n_align_fail']}/{len(X)} ảnh, giữ nguyên {info['n_align_fail']} ảnh; "
               f"vị trí mắt chuẩn {info.get('canonical')}")
-    if args.interim_knn:
-        print("CẢNH BÁO: đang dùng kNN của sklearn tạm thời – không dùng số liệu này cho báo cáo.")
 
     viz.show_images([X[i] for i in range(0, 40, 10)] + [Xp[i] for i in range(0, 40, 10)]
                     + [lbp_image(Xp[i], "uniform")[0] for i in range(0, 40, 10)],
@@ -233,10 +197,7 @@ def main():
 
     methods = ["basic", "uniform", "ri", "riu2"]
     grids = [4, 7, 10] if args.quick else [3, 4, 5, 6, 7, 8, 10]
-    try:
-        method, grid = survey_variants_grids(Xp, y, methods, grids, args, out)
-    except NotImplementedError as e:
-        sys.exit(f"\nCần KNNClassifier của TV2 ({e}). Tạm thời chạy với --interim-knn.")
+    method, grid = survey_variants_grids(Xp, y, methods, grids, args, out)
     print(f"  => tốt nhất: {method}, lưới {grid}x{grid}")
 
     radius_cfg = [(8, 1), (8, 2)] if args.quick else [(8, 1), (8, 2), (12, 2), (16, 2), (8, 3)]

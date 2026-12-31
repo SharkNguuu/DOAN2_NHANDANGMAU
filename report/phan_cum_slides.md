@@ -6,7 +6,7 @@
 - Năm không gian đặc trưng: Pixel (4096 chiều), LBP (2891), PCA (50), LBP + PCA (50), LDA* (39 chiều; học bằng nhãn nên chỉ là cận trên).
 - K-Means: cực tiểu inertia, khởi tạo k-means++, chạy 10 lần giữ lần tốt nhất. GMM: EM, hiệp phương sai chéo (số ảnh ≪ số chiều), log-sum-exp, khởi tạo từ K-Means.
 - Độ đo: silhouette (chỉ so trong cùng một không gian), RI, ARI, purity. Với 40 lớp RI luôn trên 0,96 nên dựa vào ARI và purity.
-- Tất cả tự cài bằng NumPy và đối chiếu scikit-learn (3 test đạt).
+- Tất cả tự cài bằng NumPy và đối chiếu với scikit-learn bằng test tự động.
 
 **Hình gợi ý:** công thức ARI kèm ví dụ nhỏ cho thấy RI cao mà ARI thấp.
 

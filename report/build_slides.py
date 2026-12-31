@@ -32,9 +32,12 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
-from pptx.util import Emu, Inches, Pt
+from pptx.util import Inches, Pt
 
 REPORT_DIR = Path(__file__).resolve().parent
+for _stream in (sys.stdout, sys.stderr):  # console Windows (cp1252) không in được tiếng Việt
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
 DEFAULT_ORDER = ["lbp_slides.md", "pca_lda_slides.md", "phan_cum_slides.md"]   # Thông → Tuấn → Thiên
 
 # ---- Nội dung trang bìa: sửa tại đây nếu cần ----
